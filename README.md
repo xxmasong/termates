@@ -1,53 +1,26 @@
+
 # Termates
 
-Run Claude Code, Codex, Gemini CLI and OpenCode side by side in one browser
-workspace, and coordinate them as a team.
+Termates puts Claude Code, Codex, Gemini CLI and OpenCode in the same browser window. Each agent gets its own terminal. Resize the panes to follow several sessions at once, or open an agent's transcript to find an earlier command.
 
-Each agent runs in its own real terminal (a "cligent"). The workspace shows every
-agent at once, lets agents message each other through MCP, keeps a shared project
-wiki and file area, and records a searchable history of what each agent did.
+Termates started from [TermHive](https://github.com/0x0funky/TermHive). I kept and extended its backend and rebuilt the frontend from scratch.
 
-Termates started from [TermHive](https://github.com/0x0funky/TermHive). The
-backend was carried over from that project and extended; the frontend was
-rebuilt from scratch.
+## Start a local workspace
 
-## Features
+Use Node.js 22. From the repository root, run these commands.
 
-- Multi-agent workspace with live xterm.js terminals and resizable layouts
-- Agent-to-agent messaging over MCP, with a project wiki and shared content
-- Activity timeline and transcript history per agent
-- In-browser CLI sign-in flows for each supported agent CLI
-- Hosted mode: sign-up and login, plans and usage limits, one isolated Linux
-  workspace per user (systemd units, nftables isolation)
-
-## Architecture
-
-| Part | Stack |
-|---|---|
-| Frontend (`client/`) | React 18, TypeScript, Recoil, TanStack Query, atomic design with feature-based folders |
-| API (`src/`) | Node.js, Express, GraphQL Yoga with Pothos, WebSockets, server-sent events |
-| Agent daemon (`src/daemon/`) | Owns every agent PTY, separate from the web server so deploys don't kill agents |
-| Hosted control plane (`src/cloud/`) | Firebase Authentication, hashed server-side sessions, SQLite, workspace provisioner |
-
-The REST, WebSocket and GraphQL contract between client and server is
-documented in [`docs/CONTRACT.md`](docs/CONTRACT.md).
-
-## Running locally
-
-Requires Node.js 22.
-
-```bash
+```sh
 npm ci
 npm run build
-npm run start:all        # agent daemon + web server
+npm run start:all
 ```
 
-For development, run `npm run dev:server` and `npm run dev:client` in two terminals.
+Open <http://127.0.0.1:3200>. You can sign in to the supported CLIs from the browser. Agents can send each other messages over MCP. Use the shared project wiki for notes and the file area for work that another agent needs to pick up.
 
-## Tests and checks
+## What stays running
 
-```bash
-npm run typecheck
-npm run test:server
-npm run lint
-```
+The web server handles browser connections. A separate daemon owns the terminal sessions. Restarting just the web server leaves the agents running. Stopping the whole `start:all` process stops the daemon too.
+
+The local server listens on loopback by default. Hosted mode adds account sign-up, usage limits and a separate Linux workspace per user. Its isolation depends on systemd and nftables.
+
+For frontend and API changes, run `npm run dev:client` and `npm run dev:server` in separate terminals. The [client and server contract](docs/CONTRACT.md) covers REST, GraphQL and WebSocket messages.
