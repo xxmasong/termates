@@ -481,7 +481,7 @@ html.landing-document {
   width: 44px;
 }
 .landing-theme-toggle:hover {
-  border-color: var(--l-accent);
+  border-color: var(--l-honey);
 }
 .landing-footer__bottom {
   align-items: center;
@@ -1547,7 +1547,7 @@ html.landing-document {
 
 /* Xen IT Systems brand in the header and footer */
 .landing-xen-mark {
-  color: var(--l-accent);
+  color: var(--l-honey);
   flex: none;
 }
 .landing-brand__text {

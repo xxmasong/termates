@@ -282,7 +282,7 @@ export const AUDIENCE_ENTRIES: readonly AudienceEntry[] = [
 ];
 
 export const COMPANY_LINKS: readonly NavLink[] = [
-  { label: 'Xen IT Systems', href: 'https://xenitsystems.com' },
+  { label: 'Company site', href: 'https://xenitsystems.com' },
   { label: 'All projects', href: 'https://projects.xenitsystems.com' },
   { label: 'Xeno Masong, founder', href: 'https://profile.xenitsystems.com' },
 ];
