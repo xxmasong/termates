@@ -4,6 +4,8 @@ import { ROUTES } from '@/constants';
 import { COPY, NAV_LINKS } from '../constants';
 import { useScrolled, useSessionStatus } from '../hooks';
 import { MobileNavSheet } from './MobileNavSheet';
+import { ThemeToggle } from './ThemeToggle';
+import { XenMark } from './XenMark';
 interface LandingNavProps {
   children?: never;
 }
@@ -17,9 +19,12 @@ export const LandingNav: React.FC<LandingNavProps> = () => {
   return (
     <>
       <header className={`landing-nav${scrolled ? ' landing-nav--scrolled' : ''}`}>
-        <a className="landing-brand" href="#top">
-          <Icon name="logo" size={22} />
-          {COPY.brand}
+        <a aria-label={`${COPY.brand} by ${COPY.company}`} className="landing-brand" href="#top">
+          <XenMark />
+          <span className="landing-brand__text">
+            <span className="landing-brand__company">{COPY.company}</span>
+            <span className="landing-brand__product">{COPY.brand}</span>
+          </span>
         </a>
         <nav aria-label="Primary navigation">
           {NAV_LINKS.map((link) => (
@@ -41,6 +46,7 @@ export const LandingNav: React.FC<LandingNavProps> = () => {
               </a>
             </>
           )}
+          <ThemeToggle />
           <button
             aria-expanded={open}
             aria-label="Open navigation"

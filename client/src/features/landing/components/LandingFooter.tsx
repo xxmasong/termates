@@ -1,7 +1,7 @@
-import { Icon } from '@/components';
 import { ROUTES } from '@/constants';
-import { COPY } from '../constants';
+import { COMPANY_LINKS, COPY } from '../constants';
 import { ThemeToggle } from './ThemeToggle';
+import { XenMark } from './XenMark';
 interface LandingFooterProps {
   children?: never;
 }
@@ -9,8 +9,11 @@ export const LandingFooter: React.FC<LandingFooterProps> = () => (
   <footer className="landing-footer">
     <div>
       <span className="landing-brand">
-        <Icon name="logo" />
-        {COPY.brand}
+        <XenMark />
+        <span className="landing-brand__text">
+          <span className="landing-brand__company">{COPY.company}</span>
+          <span className="landing-brand__product">{COPY.brand}</span>
+        </span>
       </span>
       <p>{COPY.footerTagline}</p>
     </div>
@@ -32,6 +35,16 @@ export const LandingFooter: React.FC<LandingFooterProps> = () => (
         </div>
       </nav>
       <nav>
+        <h3>{COPY.company}</h3>
+        <div className="landing-footer__links">
+          {COMPANY_LINKS.map((link) => (
+            <a href={link.href} key={link.href}>
+              {link.label}
+            </a>
+          ))}
+        </div>
+      </nav>
+      <nav>
         <h3>Account</h3>
         <div className="landing-footer__links">
           <a href={ROUTES.LOGIN}>{COPY.signIn}</a>
@@ -40,7 +53,9 @@ export const LandingFooter: React.FC<LandingFooterProps> = () => (
       </nav>
     </div>
     <div className="landing-footer__bottom">
-      <p>{COPY.footer}</p>
+      <p>
+        {COPY.footer} <span className="landing-footer__company">{COPY.footerCompany}</span>
+      </p>
       <ThemeToggle />
     </div>
   </footer>

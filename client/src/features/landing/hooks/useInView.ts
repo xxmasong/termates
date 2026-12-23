@@ -10,7 +10,7 @@ export const useInView = <T extends Element>() => {
           observer.disconnect();
         }
       },
-      { threshold: 0.15 },
+      { rootMargin: '0px 0px -12% 0px', threshold: 0 },
     );
     if (ref.current) observer.observe(ref.current);
     return () => observer.disconnect();

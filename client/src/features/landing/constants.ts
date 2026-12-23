@@ -24,6 +24,7 @@ export const NAV_LINKS: readonly NavLink[] = [
 ];
 export const COPY = {
   brand: 'Termates',
+  company: 'Xen IT Systems',
   signIn: 'Sign in',
   getStarted: 'Get started',
   openWorkspace: 'Open workspace →',
@@ -88,6 +89,7 @@ export const COPY = {
     primary: 'Get started free',
   },
   footer: '© 2026 Termates. Built for the multi-agent era.',
+  footerCompany: 'A product of Xen IT Systems',
   footerTagline: 'The control room for your coding agents.',
 } as const;
 export const PRICING_INCLUDED = [
@@ -277,4 +279,10 @@ export const AUDIENCE_ENTRIES: readonly AudienceEntry[] = [
     title: 'Agent tinkerers',
     body: 'Pit Claude against Codex on the same task, or chain them. Every vendor, one screen.',
   },
+];
+
+export const COMPANY_LINKS: readonly NavLink[] = [
+  { label: 'Xen IT Systems', href: 'https://xenitsystems.com' },
+  { label: 'All projects', href: 'https://projects.xenitsystems.com' },
+  { label: 'Xeno Masong, founder', href: 'https://profile.xenitsystems.com' },
 ];
