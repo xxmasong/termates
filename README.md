@@ -54,7 +54,7 @@ flowchart LR
 | Daemon | `src/daemon/` | Owns every PTY, keeps scrollback, receives Claude Code lifecycle hooks, hosts the Chief Mate. |
 | PTY layer | `src/pty-manager.ts`, `src/daemon/runtime.ts` | Starts each CLI with its arguments passed as `"$@"`, never parsed by a shell. Writes per-agent MCP config and instructions. |
 | Agent MCP server | `src/mcp-server.ts`, `src/mcp-config.ts` | stdio MCP server per agent with `message_agent` and `list_teammates`. |
-| Chief Mate | `src/daemon/orchestrator.ts`, `keeper-engines.ts`, `keeper-dispatch.ts`, `src/keeper-mcp-server.ts` | Conversations, engine choice (Codex, Claude, Gemini), and the 12 org tools. The files still use the old internal name `keeper`. |
+| Chief Mate | `src/daemon/orchestrator.ts`, `chief-mate-engines.ts`, `chief-mate-dispatch.ts`, `src/chief-mate-mcp-server.ts` | Conversations, engine choice (Codex, Claude, Gemini), and the 12 org tools. |
 | Storage | `src/storage.ts`, `src/storage-lock.ts` | JSON and Markdown files under `~/.termates`, with a cross-process lock and path guards. |
 | Control plane | `src/cloud/` | Firebase ID token check (no firebase-admin), hashed session tokens, SQLite accounts, provisioner, reverse proxy, plan limits. |
 | Host setup | `deploy/systemd/`, `deploy/nftables/` | `termates-ws@<user>.service` sandbox unit per user, and firewall rules that keep workspaces apart. |
