@@ -1,11 +1,13 @@
 import {
   GithubAuthProvider,
   GoogleAuthProvider,
+  linkWithCredential,
   signInWithPopup,
   type Auth,
+  type AuthCredential,
   type AuthProvider,
 } from 'firebase/auth';
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 
 import { AUTH_COPY } from '../constants';
 import type { OAuthProviderId, PendingSignup } from '../types';
@@ -17,6 +19,19 @@ const providerFor = (id: OAuthProviderId): AuthProvider => {
   const github = new GithubAuthProvider();
   github.addScope('user:email');
   return github;
+};
+
+const otherProvider = (id: OAuthProviderId): OAuthProviderId => (id === 'google' ? 'github' : 'google');
+
+const PROVIDER_NAME: Record<OAuthProviderId, string> = { google: 'Google', github: 'GitHub' };
+
+/** The credential Firebase refused because the email already uses another provider. */
+const refusedCredential = (provider: OAuthProviderId, reason: unknown): AuthCredential | null => {
+  if ((reason as { code?: string })?.code !== 'auth/account-exists-with-different-credential') return null;
+  const error = reason as Parameters<typeof GithubAuthProvider.credentialFromError>[0];
+  return provider === 'github'
+    ? GithubAuthProvider.credentialFromError(error)
+    : GoogleAuthProvider.credentialFromError(error);
 };
 
 export interface OAuthOptions {
@@ -31,6 +46,8 @@ export const useOAuthSignIn = (auth: Auth | null) => {
   const [pendingProvider, setPendingProvider] = useState<OAuthProviderId | null>(null);
   const [error, setError] = useState<string>();
   const [inviteError, setInviteError] = useState<string>();
+  // A provider to link once the user signs in with the one their email already uses.
+  const toLink = useRef<{ credential: AuthCredential; provider: OAuthProviderId } | null>(null);
 
   const signIn = useCallback(
     async (
@@ -47,10 +64,25 @@ export const useOAuthSignIn = (auth: Auth | null) => {
       setPendingProvider(provider);
       try {
         const { user } = await signInWithPopup(auth, providerFor(provider));
+        const link = toLink.current;
+        if (link && link.provider !== provider) {
+          toLink.current = null;
+          // Best effort: the sign-in itself must not fail if linking does.
+          await linkWithCredential(user, link.credential).catch(() => undefined);
+        }
         savePendingSignup(pending);
         await completeSignIn(user, pending);
       } catch (reason) {
         setPendingProvider(null);
+        const credential = refusedCredential(provider, reason);
+        if (credential) {
+          const other = otherProvider(provider);
+          toLink.current = { credential, provider };
+          setError(
+            `This email already signs in with ${PROVIDER_NAME[other]}. Continue with ${PROVIDER_NAME[other]} once and ${PROVIDER_NAME[provider]} will be linked to the same account.`,
+          );
+          return;
+        }
         const message = authErrorMessage(reason);
         if (isInviteError(reason)) setInviteError(message ?? undefined);
         else if (message) setError(message);
