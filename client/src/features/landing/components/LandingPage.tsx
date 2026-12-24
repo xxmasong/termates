@@ -5,6 +5,7 @@ import { FeatureBento } from './FeatureBento';
 import { LandingFooter } from './LandingFooter';
 import { LandingNav } from './LandingNav';
 import { HowItWorks } from './HowItWorks';
+import { McpSection } from './McpSection';
 import { ChiefMateSpotlight } from './ChiefMateSpotlight';
 import { ComparisonTable } from './ComparisonTable';
 import { PricingSection } from './PricingSection';
@@ -34,6 +35,7 @@ export const LandingPage: React.FC<LandingPageProps> = () => {
         <ProblemSection />
         <FeatureBento />
         <HowItWorks />
+        <McpSection />
         <ChiefMateSpotlight />
         <ComparisonTable />
         <PricingSection />

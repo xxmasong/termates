@@ -57,6 +57,15 @@ export const COPY = {
   },
   features: { eyebrow: 'WHAT YOU GET', title: 'A control room, not another chat box.' },
   how: { eyebrow: 'HOW IT WORKS', title: 'From zero to a working team in three steps.' },
+  mcp: {
+    eyebrow: 'UNDER THE HOOD',
+    title: 'How agents talk over MCP.',
+    body: 'Every Claude Code and Codex cligent starts with its own small termates MCP server, so messaging works in each CLI without a plugin. The server knows which cligent it belongs to. The model only picks who to message and what to say.',
+    demo: 'Watch an exchange in the demo',
+    docs: 'Read the MCP docs',
+    docsHref: 'https://github.com/xxmasong/termates/blob/product/docs/MCP.md',
+    wireLabel: 'claude-dev → termates MCP · stdio',
+  },
   chiefMate: {
     eyebrow: 'MEET THE CHIEF MATE',
     title: 'One conversation to run them all.',
@@ -287,3 +296,35 @@ export const COMPANY_LINKS: readonly NavLink[] = [
   { label: 'All projects', href: 'https://projects.xenitsystems.com' },
   { label: 'Xeno Masong, founder', href: 'https://profile.xenitsystems.com' },
 ];
+
+export const MCP_HOPS: readonly { wire: string; title: string; body: string }[] = [
+  {
+    wire: 'stdio',
+    title: 'The agent calls a tool',
+    body: 'message_agent(target, message) or list_teammates(). Bad input comes back as a clear tool error before anything is sent.',
+  },
+  {
+    wire: 'HTTP · loopback',
+    title: 'The server forwards it',
+    body: 'Its MCP server adds the sender identity it was started with and posts to the Termates web server on 127.0.0.1.',
+  },
+  {
+    wire: 'PTY',
+    title: 'The teammate reads it',
+    body: 'Termates types the message into the recipient’s live terminal. The recipient replies with its own message_agent call.',
+  },
+];
+
+export const MCP_SAMPLE_CALL = `{
+  "jsonrpc": "2.0",
+  "method": "tools/call",
+  "params": {
+    "name": "message_agent",
+    "arguments": {
+      "target": "codex-dev",
+      "message": "Is POST /api/orders ready?"
+    }
+  }
+}`;
+
+export const MCP_SAMPLE_RESULT = '← Message delivered to codex-dev.';
