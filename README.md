@@ -65,6 +65,8 @@ The full client/server contract (REST routes, WebSocket messages, shared types) 
 
 ## MCP: how agents talk
 
+![The MCP panel in the live demo: codex-dev calls message_agent, the termates MCP server posts it to the web server, and the reply comes back as a JSON-RPC result](docs/images/mcp-panel.png)
+
 Termates ships two stdio MCP servers built on the official SDK:
 
 - **`termates`** (`src/mcp-server.ts`), one instance per Claude Code or Codex cligent: `message_agent` and `list_teammates`. The sender identity comes from the server's start-up arguments, never from the model, and a recipient is resolved only inside the sender's project.
