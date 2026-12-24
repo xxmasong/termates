@@ -11,8 +11,13 @@ import { AUTH_COPY } from '../constants';
 import type { OAuthProviderId, PendingSignup } from '../types';
 import { authErrorMessage, completeSignIn, isInviteError, savePendingSignup } from '../utils';
 
-const providerFor = (id: OAuthProviderId): AuthProvider =>
-  id === 'google' ? new GoogleAuthProvider() : new GithubAuthProvider();
+const providerFor = (id: OAuthProviderId): AuthProvider => {
+  if (id === 'google') return new GoogleAuthProvider();
+  // Asks for the account email even when it is private on GitHub.
+  const github = new GithubAuthProvider();
+  github.addScope('user:email');
+  return github;
+};
 
 export interface OAuthOptions {
   /** Plan / invite to create the account with (signup page). */
