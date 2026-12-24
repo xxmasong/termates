@@ -15,7 +15,7 @@
   --l-claude: #d97757;
   --l-codex: #e8e6e3;
   --l-gemini: #7aa7ff;
-  --l-opencode: #8fd18f;
+  --l-docs: #8fd18f;
   --l-ok: oklch(68% 0.11 155);
   --l-radius: 14px;
   --l-radius-sm: 8px;
@@ -359,8 +359,8 @@ html.landing-document {
 .team-pane--gemini .team-dot {
   background: var(--l-gemini);
 }
-.team-pane--opencode .team-dot {
-  background: var(--l-opencode);
+.team-pane--docs .team-dot {
+  background: var(--l-docs);
 }
 .team-dot--running {
   animation: team-pulse 1.4s infinite;
@@ -785,7 +785,7 @@ html.landing-document {
   height: 6px;
 }
 .landing-feature-card__illustration--5 span::before {
-  background: var(--l-opencode);
+  background: var(--l-docs);
   border-radius: 50%;
   content: '';
   height: 6px;
@@ -1138,8 +1138,8 @@ html.landing-document {
 .landing-problem__terminal--gemini header i {
   background: var(--l-gemini);
 }
-.landing-problem__terminal--opencode header i {
-  background: var(--l-opencode);
+.landing-problem__terminal--docs header i {
+  background: var(--l-docs);
 }
 .landing-problem__terminal pre {
   color: var(--l-text-3);

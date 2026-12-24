@@ -2,7 +2,7 @@ export type SessionStatus = 'signed-in' | 'signed-out' | 'unknown';
 export type SimStatus = 'running' | 'idle' | 'awaiting input';
 
 export interface SimPane {
-  id: 'claude' | 'codex' | 'gemini' | 'opencode';
+  id: 'claude' | 'codex' | 'gemini' | 'docs';
   cli: string;
   role: string;
   status: SimStatus;

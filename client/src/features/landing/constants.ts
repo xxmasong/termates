@@ -33,7 +33,7 @@ export const COPY = {
     eyebrow: 'AGENT ORCHESTRATION, VENDOR-NEUTRAL',
     titleA: 'Your coding agents,',
     titleB: 'working as one team.',
-    body: 'Run Claude Code, Codex, Gemini and OpenCode side by side in real terminals. They message each other, share a project memory, and take direction from the Chief Mate — an orchestrator you just talk to.',
+    body: 'Run Claude Code, Codex and Gemini CLI side by side in real terminals. They message each other, share a project memory, and take direction from the Chief Mate — an orchestrator you just talk to.',
     primary: 'Try the live demo',
     secondary: 'See how it works',
     micro:
@@ -47,7 +47,7 @@ export const COPY = {
   },
   works: {
     label: 'Bring the agents you already use',
-    names: ['Claude Code', 'Codex', 'Gemini CLI', 'OpenCode'],
+    names: ['Claude Code', 'Codex', 'Gemini CLI'],
   },
   problem: {
     eyebrow: 'THE PROBLEM',
@@ -94,7 +94,7 @@ export const COPY = {
   footerTagline: 'The control room for your coding agents.',
 } as const;
 export const PRICING_INCLUDED = [
-  'Claude Code, Codex, Gemini CLI & OpenCode',
+  'Claude Code, Codex and Gemini CLI',
   'The Chief Mate orchestrator',
   'Agent-to-agent messaging',
   'Shared wiki & files',
@@ -117,25 +117,25 @@ export const SIM_PANES: readonly SimPane[] = [
   },
   { id: 'gemini', cli: 'gemini', role: 'qa', status: 'idle', lines: ['Waiting for build…'] },
   {
-    id: 'opencode',
-    cli: 'opencode',
+    id: 'docs',
+    cli: 'claude',
     role: 'docs',
     status: 'idle',
     lines: ['Reviewing project wiki…'],
   },
 ];
 export const PROBLEM_TERMINALS = [
-  { cli: 'claude', lines: ['$ claude', '> refactor checkout…'] },
-  { cli: 'codex', lines: ['$ codex', '> add orders API…'] },
-  { cli: 'gemini', lines: ['$ gemini', '> write e2e tests…'] },
-  { cli: 'opencode', lines: ['$ opencode', '> update docs…'] },
+  { id: 'claude', cli: 'claude', lines: ['$ claude', '> refactor checkout…'] },
+  { id: 'codex', cli: 'codex', lines: ['$ codex', '> add orders API…'] },
+  { id: 'gemini', cli: 'gemini', lines: ['$ gemini', '> write e2e tests…'] },
+  { id: 'docs', cli: 'claude', lines: ['$ claude', '> update docs…'] },
 ] as const;
 export const SIM_STEPS: readonly SimStep[] = [
   { paneId: 'codex', lines: ['✓ 42 passed'] },
   { message: true },
   { paneId: 'claude', lines: ['Updating CheckoutSummary.tsx…', '+18 −6  CheckoutSummary.tsx'] },
   { paneId: 'gemini', lines: ['Running e2e: checkout flow', '✓ 9/9 scenarios'] },
-  { paneId: 'opencode', lines: ['Writing docs/checkout.md', '✓ wiki updated'] },
+  { paneId: 'docs', lines: ['Writing docs/checkout.md', '✓ wiki updated'] },
   { chiefMate: true },
   {},
 ];
@@ -152,7 +152,7 @@ export const FAQ_ENTRIES: readonly FaqEntry[] = [
   },
   {
     question: 'Which agents are supported?',
-    answer: 'Claude Code, OpenAI Codex, Gemini CLI and OpenCode today. More CLIs are on the way.',
+    answer: 'Claude Code, OpenAI Codex and Gemini CLI. You can run several of the same CLI in one project.',
   },
   {
     question: 'What happens when I close the browser?',
@@ -172,7 +172,7 @@ export const FAQ_ENTRIES: readonly FaqEntry[] = [
   {
     question: 'What is a cligent?',
     answer:
-      'One agent terminal: a real Claude Code, Codex, Gemini or OpenCode session. Every cligent you create counts, running or stopped, across all your projects. Delete one to free its slot.',
+      'One agent terminal: a real Claude Code, Codex or Gemini CLI session. Every cligent you create counts, running or stopped, across all your projects. Delete one to free its slot.',
   },
 ];
 export const COMPARISON_ROWS: readonly ComparisonRow[] = [
@@ -225,14 +225,14 @@ export const FEATURE_ENTRIES: readonly FeatureEntry[] = [
   },
   {
     title: 'See every move',
-    body: "Structured Codex view, a live activity feed and per-CLI usage meters — know what ran, what changed and what's left.",
+    body: "A live activity feed and per-CLI usage meters — know what ran, who messaged whom and how much of your plan is left.",
     lines: ['● codex ran pnpm test', '● claude edited 2 files', '● gemini → qa passed'],
   },
 ];
 export const HOW_STEPS: readonly StepEntry[] = [
   {
     title: 'Connect your CLIs',
-    body: 'Sign in to Claude, Codex, Gemini or OpenCode right in the browser. Your credentials stay in your own workspace.',
+    body: 'Sign in to Claude Code, Codex or Gemini CLI right in the browser. Your credentials stay in your own workspace.',
   },
   {
     title: 'Assemble a team',

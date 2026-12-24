@@ -20,8 +20,8 @@ export const ProblemSection: React.FC<ProblemSectionProps> = () => {
           >
             {PROBLEM_TERMINALS.map((terminal) => (
               <article
-                className={`landing-problem__terminal landing-problem__terminal--${terminal.cli}`}
-                key={terminal.cli}
+                className={`landing-problem__terminal landing-problem__terminal--${terminal.id}`}
+                key={terminal.id}
               >
                 <header>
                   <i />
