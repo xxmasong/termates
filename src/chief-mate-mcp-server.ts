@@ -239,7 +239,7 @@ const CHIEF_MATE_TOOLS: ToolSpec[] = [
     fields: {
       name: { description: 'Project name, e.g. "MedVault".', required: true, maxLength: LIMITS.name },
       cwd: {
-        description: 'Project root directory (absolute path). Created if missing.',
+        description: 'Project root directory: an absolute path or ~/path. Created if missing.',
         required: true,
         maxLength: LIMITS.path,
         absolutePath: true,
@@ -267,7 +267,7 @@ const CHIEF_MATE_TOOLS: ToolSpec[] = [
       },
       role: { description: 'Optional role label, e.g. "API & database".', maxLength: LIMITS.name },
       cwd: {
-        description: 'Optional working directory (absolute path); defaults to the project root.',
+        description: 'Optional working directory (absolute path or ~/path); defaults to the project root.',
         maxLength: LIMITS.path,
         absolutePath: true,
       },

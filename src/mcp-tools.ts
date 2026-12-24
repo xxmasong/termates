@@ -15,7 +15,7 @@ export interface FieldSpec {
   maxLength: number;
   /** When set, the value must be one of these (case-insensitive). */
   enum?: readonly string[];
-  /** When true, the value must be an absolute POSIX path. */
+  /** When true, the value must be an absolute path or start with ~ (home). */
   absolutePath?: boolean;
 }
 
@@ -127,8 +127,8 @@ export function validateArgs(spec: ToolSpec, raw: unknown): Record<string, strin
       out[key] = match;
       continue;
     }
-    if (field.absolutePath && !trimmed.startsWith('/')) {
-      problems.push(`"${key}" must be an absolute path (starting with /), got "${trimmed}"`);
+    if (field.absolutePath && !(trimmed.startsWith('/') || trimmed === '~' || trimmed.startsWith('~/'))) {
+      problems.push(`"${key}" must be an absolute path (starting with / or ~/), got "${trimmed}"`);
       continue;
     }
     if (/[\u0000]/.test(trimmed)) {
