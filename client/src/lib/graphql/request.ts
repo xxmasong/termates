@@ -1,4 +1,5 @@
 import { ApiError } from '@/lib/api';
+import { transportFetch } from '@/lib/transport';
 
 import { GRAPHQL_ENDPOINT, GRAPHQL_FALLBACK_STATUS } from './constants';
 import type { TypedDocumentString } from './generated/graphql';
@@ -23,7 +24,7 @@ export const gqlRequest = async <TResult, TVariables>(
   document: TypedDocumentString<TResult, TVariables>,
   ...[variables]: TVariables extends Record<string, never> ? [] : [TVariables]
 ): Promise<TResult> => {
-  const response = await fetch(GRAPHQL_ENDPOINT, {
+  const response = await transportFetch(GRAPHQL_ENDPOINT, {
     body: JSON.stringify({ query: document.toString(), variables }),
     credentials: 'same-origin',
     headers: { Accept: 'application/json', 'Content-Type': 'application/json' },

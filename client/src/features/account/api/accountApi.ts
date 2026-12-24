@@ -1,4 +1,5 @@
 import { ApiError } from '@/lib/api';
+import { transportFetch } from '@/lib/transport';
 
 import { ACCOUNT_API } from '../constants';
 import type { Me, PlanUsage } from '../types';
@@ -8,7 +9,7 @@ const UNAUTHORIZED = 401;
 
 /** GET /auth/me — null when there is no session. */
 export const fetchMe = async (): Promise<Me | null> => {
-  const response = await fetch(ACCOUNT_API.ME, {
+  const response = await transportFetch(ACCOUNT_API.ME, {
     credentials: 'same-origin',
     headers: { Accept: 'application/json' },
   });
@@ -20,7 +21,7 @@ export const fetchMe = async (): Promise<Me | null> => {
 
 /** POST /auth/logout */
 export const logout = async (): Promise<void> => {
-  await fetch(ACCOUNT_API.LOGOUT, { method: 'POST', credentials: 'same-origin' });
+  await transportFetch(ACCOUNT_API.LOGOUT, { method: 'POST', credentials: 'same-origin' });
 };
 
 const readJson = async <T>(response: Response): Promise<T> => {
@@ -32,7 +33,7 @@ const readJson = async <T>(response: Response): Promise<T> => {
 /** GET /auth/usage — projects and agents in the user's workspace. */
 export const fetchUsage = async (): Promise<PlanUsage> =>
   readJson<PlanUsage>(
-    await fetch(ACCOUNT_API.USAGE, {
+    await transportFetch(ACCOUNT_API.USAGE, {
       credentials: 'same-origin',
       headers: { Accept: 'application/json' },
     }),
@@ -41,7 +42,7 @@ export const fetchUsage = async (): Promise<PlanUsage> =>
 /** POST /auth/plan — self-serve plan change; returns the updated /auth/me. */
 export const changePlan = async (plan: PlanId): Promise<Me> =>
   readJson<Me>(
-    await fetch(ACCOUNT_API.PLAN, {
+    await transportFetch(ACCOUNT_API.PLAN, {
       body: JSON.stringify({ plan }),
       credentials: 'same-origin',
       headers: { 'Content-Type': 'application/json' },
@@ -51,5 +52,5 @@ export const changePlan = async (plan: PlanId): Promise<Me> =>
 
 /** POST /auth/logout-all — ends every session of this account. */
 export const logoutEverywhere = async (): Promise<void> => {
-  await fetch(ACCOUNT_API.LOGOUT_ALL, { method: 'POST', credentials: 'same-origin' });
+  await transportFetch(ACCOUNT_API.LOGOUT_ALL, { method: 'POST', credentials: 'same-origin' });
 };

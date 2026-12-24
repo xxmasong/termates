@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
+import { transportFetch } from '@/lib/transport';
+
 import { browserSpeechLanguage } from '../constants';
 import type { SpeechProvider, SpeechResultHandler } from '../types';
 
@@ -179,7 +181,7 @@ export const useSpeechInput = (onText: SpeechResultHandler, options: SpeechOptio
       }
 
       try {
-        const response = await fetch('/api/voice/transcribe', {
+        const response = await transportFetch('/api/voice/transcribe', {
           body: blob,
           headers: { 'Content-Type': blob.type },
           method: 'POST',

@@ -1,3 +1,5 @@
+import { transportFetch } from '@/lib/transport';
+
 import { AUTH_API } from '../constants';
 import type { AuthConfig, AuthError, PendingSignup } from '../types';
 
@@ -6,7 +8,7 @@ const UNCONFIGURED: AuthConfig = { configured: false, signupMode: 'open' };
 /** GET /auth/config. An unreachable control plane reads as "not configured". */
 export const fetchAuthConfig = async (): Promise<AuthConfig> => {
   try {
-    const response = await fetch(AUTH_API.CONFIG, { credentials: 'same-origin' });
+    const response = await transportFetch(AUTH_API.CONFIG, { credentials: 'same-origin' });
     if (!response.ok) return UNCONFIGURED;
     const body = (await response.json()) as Partial<AuthConfig>;
     return body.configured === true || body.configured === false
@@ -19,7 +21,7 @@ export const fetchAuthConfig = async (): Promise<AuthConfig> => {
 
 /** POST /auth/session — trade a Firebase ID token for the tm_session cookie. */
 export const exchangeSession = async (idToken: string, pending: PendingSignup): Promise<void> => {
-  const response = await fetch(AUTH_API.SESSION, {
+  const response = await transportFetch(AUTH_API.SESSION, {
     method: 'POST',
     credentials: 'same-origin',
     headers: { 'Content-Type': 'application/json' },

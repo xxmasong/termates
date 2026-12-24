@@ -1,4 +1,5 @@
 import { API_BASE_URL } from '@/constants';
+import { transportFetch } from '@/lib/transport';
 
 import { ApiError } from './ApiError';
 
@@ -48,7 +49,7 @@ export const apiRequest = async <TResponse, TBody = undefined>(
     });
   }
 
-  const response = await fetch(`${API_BASE_URL}${path}`, {
+  const response = await transportFetch(`${API_BASE_URL}${path}`, {
     ...init,
     headers: requestHeaders,
     body: body === undefined ? undefined : JSON.stringify(body),

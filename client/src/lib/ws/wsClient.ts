@@ -1,4 +1,5 @@
 import { WS_CLIENT_MESSAGE_TYPES, WS_PATH, WS_RECONNECT } from '@/constants';
+import { getInstalledTransport, SOCKET_STATE, type SocketLike } from '@/lib/transport';
 import type { WSClientMessage, WSServerMessage } from '@/types';
 
 type MessageType = WSServerMessage['type'];
@@ -23,7 +24,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null;
 
 class WebSocketClient {
-  private socket: WebSocket | null = null;
+  private socket: SocketLike | null = null;
 
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -47,8 +48,8 @@ class WebSocketClient {
     }
 
     if (
-      this.socket?.readyState === WebSocket.OPEN ||
-      this.socket?.readyState === WebSocket.CONNECTING
+      this.socket?.readyState === SOCKET_STATE.OPEN ||
+      this.socket?.readyState === SOCKET_STATE.CONNECTING
     ) {
       return;
     }
@@ -57,7 +58,8 @@ class WebSocketClient {
     this.clearReconnectTimer();
     this.setStatus('connecting');
 
-    const socket = new WebSocket(getWebSocketUrl());
+    const socket: SocketLike =
+      getInstalledTransport()?.openSocket() ?? new WebSocket(getWebSocketUrl());
     this.socket = socket;
 
     socket.addEventListener('open', () => {
@@ -144,7 +146,7 @@ class WebSocketClient {
     return this.status;
   }
 
-  private handleMessage(event: MessageEvent<string>): void {
+  private handleMessage(event: { data: string }): void {
     let parsed: unknown;
 
     try {
@@ -258,7 +260,7 @@ class WebSocketClient {
   }
 
   private isOpen(): boolean {
-    return this.socket?.readyState === WebSocket.OPEN;
+    return this.socket?.readyState === SOCKET_STATE.OPEN;
   }
 
   private setStatus(status: WebSocketStatus): void {

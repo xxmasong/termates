@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react';
 
+import { getInstalledTransport } from '@/lib/transport';
+
 import { GRAPHQL_ENDPOINT, SUBSCRIPTION_RETRY_MS } from './constants';
 import type { TypedDocumentString } from './generated/graphql';
 
@@ -19,6 +21,13 @@ export const useGraphQLSubscription = <TResult, TVariables>(
   const vars = variables ? JSON.stringify(variables) : '';
 
   useEffect(() => {
+    const transport = getInstalledTransport();
+    if (transport) {
+      return transport.subscribe(query, vars ? (JSON.parse(vars) as unknown) : undefined, (data) =>
+        handler.current(data as TResult),
+      );
+    }
+
     let source: EventSource | null = null;
     let retry: number | undefined;
     let closed = false;
