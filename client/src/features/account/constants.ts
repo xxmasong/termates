@@ -62,7 +62,7 @@ export const ACCOUNT_COPY = {
   themeTitle: 'Appearance',
   themeLabel: 'Color theme',
   voiceTitle: 'Voice & speech',
-  voiceBody: 'Speech provider, language, wake word and the Keeper’s voice.',
+  voiceBody: 'Speech provider, language, wake word and the Chief Mate’s voice.',
   voiceButton: 'Open voice settings',
   agentsTitle: 'New cligent defaults',
   agentsBody: 'The New cligent form starts from these. Saved in this browser.',

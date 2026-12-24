@@ -10,10 +10,10 @@ export const EMPTY_BRAIN_STATE: BrainState = {
   status: 'idle',
 };
 
-export const KEEPER_ENGINE_COPY = {
-  engineLabel: 'Keeper engine',
-  modelLabel: 'Keeper model',
+export const CHIEF_MATE_ENGINE_COPY = {
+  engineLabel: 'Chief Mate engine',
+  modelLabel: 'Chief Mate model',
   defaultModel: 'Model: default',
   notInstalled: (label: string) => `${label} (not installed)`,
-  busy: 'Wait for the Keeper to finish before switching',
+  busy: 'Wait for the Chief Mate to finish before switching',
 } as const;

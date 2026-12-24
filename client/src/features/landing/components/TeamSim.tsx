@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { COPY, SIM_PANES, SIM_STEPS } from '../constants';
 import { useTeamSimulation, useMessagePath } from '../hooks';
 import { TeamSimPane } from './TeamSimPane';
-import { KeeperHud } from './KeeperHud';
+import { ChiefMateHud } from './ChiefMateHud';
 interface TeamSimProps {
   children?: never;
 }
@@ -14,7 +14,7 @@ export const TeamSim: React.FC<TeamSimProps> = () => {
     ...active.filter((item) => item.paneId === pane.id).flatMap((item) => item.lines ?? []),
   ];
   const message = active.some((item) => item.message);
-  const keeper = reduced || active.some((item) => item.keeper);
+  const chiefMate = reduced || active.some((item) => item.chiefMate);
   const gridRef = useRef<HTMLDivElement>(null);
   const toastRef = useRef<HTMLParagraphElement>(null);
   const codexRef = useRef<HTMLElement>(null);
@@ -61,7 +61,7 @@ export const TeamSim: React.FC<TeamSimProps> = () => {
           </svg>
         ) : null}
       </div>
-      <KeeperHud message={COPY.sim.keeper} visible={keeper} />
+      <ChiefMateHud message={COPY.sim.chiefMate} visible={chiefMate} />
     </div>
   );
 };

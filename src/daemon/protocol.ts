@@ -9,11 +9,11 @@
 export const DAEMON_HOST = '127.0.0.1';
 export const DAEMON_PORT = parseInt(process.env.TERMATES_DAEMON_PORT || '3210', 10);
 export const DAEMON_URL = `ws://${DAEMON_HOST}:${DAEMON_PORT}`;
-/** HTTP base — the daemon serves hook callbacks and the Keeper org API here. */
+/** HTTP base — the daemon serves hook callbacks and the Chief Mate org API here. */
 export const DAEMON_HTTP_URL = `http://${DAEMON_HOST}:${DAEMON_PORT}`;
 
 // ─────────────────────────── Orchestrator brain ───────────────────────────
-// v2.3: "The Keeper" — a long-lived orchestrator brain hosted in the daemon.
+// v2.3: "The Chief Mate" — a long-lived orchestrator brain hosted in the daemon.
 
 /** A rendered turn item in the brain conversation (for UI replay). */
 export interface BrainMessage {
@@ -21,19 +21,19 @@ export interface BrainMessage {
   role: 'user' | 'assistant' | 'tool' | 'reasoning' | 'system' | 'error';
   text: string;
   ts: string;
-  /** For role === 'tool': the tool name (e.g. "keeper/ask_agent"). */
+  /** For role === 'tool': the tool name (e.g. "chief-mate/ask_agent"). */
   tool?: string;
 }
 
 export type BrainStatus = 'idle' | 'thinking';
 
-/** The CLIs the Keeper can run on. */
-export const KEEPER_ENGINES = ['codex', 'claude', 'gemini'] as const;
-export type KeeperEngine = (typeof KEEPER_ENGINES)[number];
+/** The CLIs the Chief Mate can run on. */
+export const CHIEF_MATE_ENGINES = ['codex', 'claude', 'gemini'] as const;
+export type ChiefMateEngine = (typeof CHIEF_MATE_ENGINES)[number];
 
-/** One engine as the Keeper panel offers it. */
-export interface KeeperEngineInfo {
-  id: KeeperEngine;
+/** One engine as the Chief Mate panel offers it. */
+export interface ChiefMateEngineInfo {
+  id: ChiefMateEngine;
   label: string;
   /** Its CLI is installed on this workspace's PATH. */
   available: boolean;
@@ -52,12 +52,12 @@ export interface BrainState {
   /** Messages of the *current* conversation. */
   messages: BrainMessage[];
   status: BrainStatus;
-  /** Which CLI runs the Keeper's next turn. */
-  engine: KeeperEngine;
+  /** Which CLI runs the Chief Mate's next turn. */
+  engine: ChiefMateEngine;
   /** Model for that engine; '' is the engine's own default. */
   model: string;
-  /** Every engine the Keeper supports, with whether it is installed. */
-  engines: KeeperEngineInfo[];
+  /** Every engine the Chief Mate supports, with whether it is installed. */
+  engines: ChiefMateEngineInfo[];
   /** Id of the current conversation. */
   currentId: string;
   /** All conversations, newest first — for the switcher. */
@@ -141,7 +141,7 @@ export type DaemonRequest =
   | { op: 'brain:switch'; conversationId: string }
   | { op: 'brain:delete'; conversationId: string }
   /** `model` omitted keeps the engine's saved model. */
-  | { op: 'brain:settings'; engine: KeeperEngine; model?: string };
+  | { op: 'brain:settings'; engine: ChiefMateEngine; model?: string };
 
 /** Daemon → Web. */
 export type DaemonMessage =

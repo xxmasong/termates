@@ -11,14 +11,14 @@ import type { BrainMessage } from '@/types';
 
 import { useBrainActions, useBrainState } from './useBrainState';
 
-export interface KeeperHudNotice {
+export interface ChiefMateHudNotice {
   agentId: string;
   agentName: string;
   projectId: string;
   projectName: string;
 }
 
-interface UseKeeperHudOptions {
+interface UseChiefMateHudOptions {
   headerListening: boolean;
 }
 
@@ -35,7 +35,7 @@ const getLastAssistantMessage = (messages: BrainMessage[]): BrainMessage | null 
   return null;
 };
 
-export const useKeeperHud = ({ headerListening }: UseKeeperHudOptions) => {
+export const useChiefMateHud = ({ headerListening }: UseChiefMateHudOptions) => {
   const [expanded, setExpanded] = useState(false);
   const [input, setInput] = useState('');
   const [hiddenReplyId, setHiddenReplyId] = useState<string | null>(null);

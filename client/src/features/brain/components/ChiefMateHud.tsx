@@ -1,10 +1,10 @@
 import { Button, Icon } from '@/components';
 import { classNames } from '@/lib/utils';
 
-import { useKeeperHud, type KeeperHudNotice } from '../hooks';
+import { useChiefMateHud, type ChiefMateHudNotice } from '../hooks';
 
-export interface KeeperHudProps {
-  awaiting: KeeperHudNotice[];
+export interface ChiefMateHudProps {
+  awaiting: ChiefMateHudNotice[];
   headerListening: boolean;
   idleCount: number;
   onOpenFull: () => void;
@@ -12,7 +12,7 @@ export interface KeeperHudProps {
   runningCount: number;
 }
 
-export const KeeperHud: React.FC<KeeperHudProps> = ({
+export const ChiefMateHud: React.FC<ChiefMateHudProps> = ({
   awaiting,
   headerListening,
   idleCount,
@@ -20,19 +20,19 @@ export const KeeperHud: React.FC<KeeperHudProps> = ({
   onSelectAgent,
   runningCount,
 }) => {
-  const hud = useKeeperHud({ headerListening });
+  const hud = useChiefMateHud({ headerListening });
 
   return (
-    <div className="keeper-hud">
+    <div className="chief-mate-hud">
       {hud.expanded ? (
-        <div className="keeper-hud__panel">
-          <header className="keeper-hud__header">
+        <div className="chief-mate-hud__panel">
+          <header className="chief-mate-hud__header">
             <div
-              className={classNames('keeper-hud__mini-orb', `keeper-hud__mini-orb--${hud.state}`)}
+              className={classNames('chief-mate-hud__mini-orb', `chief-mate-hud__mini-orb--${hud.state}`)}
             >
               <Icon name="logo" size={12} />
             </div>
-            <span className="keeper-hud__title">The Keeper</span>
+            <span className="chief-mate-hud__title">The Chief Mate</span>
             <Button
               icon="message"
               iconOnly
@@ -51,7 +51,7 @@ export const KeeperHud: React.FC<KeeperHudProps> = ({
             />
           </header>
 
-          <div className="keeper-hud__wake">
+          <div className="chief-mate-hud__wake">
             <Icon name="mic" size={11} />
             <span>
               {hud.wake.supported
@@ -63,7 +63,7 @@ export const KeeperHud: React.FC<KeeperHudProps> = ({
             {hud.wake.enabled ? <code>{hud.wake.phrase}</code> : null}
           </div>
 
-          <div className="keeper-hud__status">
+          <div className="chief-mate-hud__status">
             <span>
               <i className="status-dot status-dot--running" />
               {runningCount} running
@@ -79,30 +79,30 @@ export const KeeperHud: React.FC<KeeperHudProps> = ({
           </div>
 
           {awaiting.length > 0 ? (
-            <div className="keeper-hud__awaiting">
+            <div className="chief-mate-hud__awaiting">
               {awaiting.slice(0, 6).map((notice) => (
                 <button
-                  className="keeper-hud__awaiting-row"
+                  className="chief-mate-hud__awaiting-row"
                   key={notice.agentId}
                   onClick={() => onSelectAgent(notice.projectId, notice.agentId)}
                   type="button"
                 >
                   <span className="status-dot status-dot--awaiting_input" />
-                  <span className="keeper-hud__awaiting-name">{notice.agentName}</span>
-                  <span className="keeper-hud__awaiting-project">{notice.projectName}</span>
+                  <span className="chief-mate-hud__awaiting-name">{notice.agentName}</span>
+                  <span className="chief-mate-hud__awaiting-project">{notice.projectName}</span>
                 </button>
               ))}
             </div>
           ) : null}
 
           {hud.status === 'thinking' || hud.replyHtml ? (
-            <div className="keeper-hud__reply">
+            <div className="chief-mate-hud__reply">
               {hud.status === 'thinking' ? (
-                <span className="keeper-hud__working">
-                  <span className="keeper-hud__dot" />
-                  <span className="keeper-hud__dot" />
-                  <span className="keeper-hud__dot" />
-                  The Keeper is working...
+                <span className="chief-mate-hud__working">
+                  <span className="chief-mate-hud__dot" />
+                  <span className="chief-mate-hud__dot" />
+                  <span className="chief-mate-hud__dot" />
+                  The Chief Mate is working...
                   <Button icon="stop" onClick={hud.abort} size="sm" variant="danger">
                     Stop
                   </Button>
@@ -110,8 +110,8 @@ export const KeeperHud: React.FC<KeeperHudProps> = ({
               ) : (
                 <>
                   <Button
-                    aria-label="Clear Keeper reply"
-                    className="keeper-hud__clear"
+                    aria-label="Clear Chief Mate reply"
+                    className="chief-mate-hud__clear"
                     icon="x"
                     iconOnly
                     onClick={hud.clearReply}
@@ -119,7 +119,7 @@ export const KeeperHud: React.FC<KeeperHudProps> = ({
                     variant="ghost"
                   />
                   <div
-                    className="keeper-hud__reply-text brain-markdown"
+                    className="chief-mate-hud__reply-text brain-markdown"
                     dangerouslySetInnerHTML={{ __html: hud.replyHtml }}
                   />
                 </>
@@ -127,10 +127,10 @@ export const KeeperHud: React.FC<KeeperHudProps> = ({
             </div>
           ) : null}
 
-          <footer className="keeper-hud__compose">
+          <footer className="chief-mate-hud__compose">
             {hud.speech.supported ? (
               <Button
-                className={classNames(hud.speech.listening && 'keeper-hud__mic--on')}
+                className={classNames(hud.speech.listening && 'chief-mate-hud__mic--on')}
                 icon="mic"
                 iconOnly
                 onClick={hud.speech.toggle}
@@ -140,7 +140,7 @@ export const KeeperHud: React.FC<KeeperHudProps> = ({
               />
             ) : null}
             <input
-              className="keeper-hud__input"
+              className="chief-mate-hud__input"
               onChange={(event) => hud.setInput(event.target.value)}
               onKeyDown={(event) => {
                 if (event.key === 'Enter') {
@@ -148,7 +148,7 @@ export const KeeperHud: React.FC<KeeperHudProps> = ({
                   hud.submit();
                 }
               }}
-              placeholder="Speak or type to The Keeper..."
+              placeholder="Speak or type to the Chief Mate..."
               value={hud.input}
             />
             <Button
@@ -164,18 +164,18 @@ export const KeeperHud: React.FC<KeeperHudProps> = ({
       ) : null}
 
       <button
-        aria-label="Open Keeper HUD"
-        className={classNames('keeper-hud__orb', `keeper-hud__orb--${hud.state}`)}
+        aria-label="Open Chief Mate HUD"
+        className={classNames('chief-mate-hud__orb', `chief-mate-hud__orb--${hud.state}`)}
         onClick={hud.toggleExpanded}
-        title="The Keeper"
+        title="The Chief Mate"
         type="button"
       >
-        <span className="keeper-hud__ring" />
-        <span className="keeper-hud__ring keeper-hud__ring--second" />
-        <span className="keeper-hud__core">
+        <span className="chief-mate-hud__ring" />
+        <span className="chief-mate-hud__ring chief-mate-hud__ring--second" />
+        <span className="chief-mate-hud__core">
           <Icon name="logo" size={24} />
         </span>
-        {awaiting.length > 0 ? <span className="keeper-hud__badge">{awaiting.length}</span> : null}
+        {awaiting.length > 0 ? <span className="chief-mate-hud__badge">{awaiting.length}</span> : null}
       </button>
     </div>
   );

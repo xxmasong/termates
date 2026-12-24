@@ -36,7 +36,7 @@ export const BrainConversationSwitcher: React.FC<BrainConversationSwitcherProps>
   onDelete,
   onNew,
 }) => {
-  // The list sits inside the Keeper modal, so deletion is confirmed in the row
+  // The list sits inside the Chief Mate modal, so deletion is confirmed in the row
   // rather than in a second, stacked modal.
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
 

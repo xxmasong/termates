@@ -31,8 +31,8 @@ import {
   createProjectDispatch,
   createAgentDispatch,
   stopAgentDispatch,
-  KEEPER_SENDER,
-} from './keeper-dispatch.js';
+  CHIEF_MATE_SENDER,
+} from './chief-mate-dispatch.js';
 import {
   DAEMON_HOST,
   DAEMON_PORT,
@@ -113,7 +113,7 @@ function liveStatus(agentId: string): string {
 }
 
 // ─────────────────────────── Orchestrator brain ───────────────────────────
-// "The Keeper" — the v2.3 orchestrator. It lives in the daemon because the
+// "The Chief Mate" — the v2.3 orchestrator. It lives in the daemon because the
 // daemon is the long-lived process that also owns the agents it dispatches to.
 
 function broadcastBrainEvent(ev: BrainEvent) {
@@ -270,8 +270,8 @@ async function handleRequest(ws: WebSocket, req: DaemonRequest): Promise<void> {
 // ─────────────────────────── HTTP endpoints ───────────────────────────
 // Two HTTP surfaces on the daemon port:
 //   POST /hook/:agentId/:event   — Claude lifecycle hooks → status engine
-//   GET  /org/snapshot           — Keeper MCP: whole-workspace view
-//   POST /org/ask-agent          — Keeper MCP: dispatch a message to an agent
+//   GET  /org/snapshot           — Chief Mate MCP: whole-workspace view
+//   POST /org/ask-agent          — Chief Mate MCP: dispatch a message to an agent
 //   GET  /health
 
 /** Collect a request body (capped to guard against runaway uploads). */
@@ -314,7 +314,7 @@ async function handleHttp(httpReq: IncomingMessage, res: ServerResponse) {
     return;
   }
 
-  // GET /org/snapshot — whole-workspace view for the Keeper's MCP
+  // GET /org/snapshot — whole-workspace view for the Chief Mate's MCP
   if (httpReq.method === 'GET' && route === '/org/snapshot') {
     sendJson(res, 200, orgSnapshot(liveStatus));
     return;
@@ -340,7 +340,7 @@ async function handleHttp(httpReq: IncomingMessage, res: ServerResponse) {
           projectId: result.projectId,
           projectName: result.projectName || '',
           agentName: result.agentName,
-          fromName: KEEPER_SENDER,
+          fromName: CHIEF_MATE_SENDER,
           message,
           status: result.status,
           reply: result.reply ?? null,
@@ -425,7 +425,7 @@ async function handleHttp(httpReq: IncomingMessage, res: ServerResponse) {
           projectId: r.projectId,
           projectName: r.projectName,
           agentName: r.agentName,
-          fromName: KEEPER_SENDER,
+          fromName: CHIEF_MATE_SENDER,
           message,
           status: r.status,
           reply: r.reply ?? null,

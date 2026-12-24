@@ -1,31 +1,31 @@
 /**
- * keeper-engines.ts — how each AI engine runs one Keeper turn.
+ * chief-mate-engines.ts — how each AI engine runs one Chief Mate turn.
  *
- * Every engine gets the same persona and the same `keeper` MCP toolset and
+ * Every engine gets the same persona and the same Chief Mate MCP toolset and
  * nothing else: no shell, no file tools, no approval bypass. One headless CLI
  * process runs per turn and resumes the engine's own session on the next one.
  *
  *   codex   `codex exec [resume <thread>] --json`, read-only sandbox, shell
- *           and other built-in tools off, the keeper server's tools
+ *           and other built-in tools off, the Chief Mate server's tools
  *           pre-approved in a dedicated CODEX_HOME
  *   claude  `claude -p --output-format stream-json`, built-in tools disabled
- *           (`--tools ""`), only mcp__keeper__* allowed
+ *           (`--tools ""`), only mcp__termates_chief_mate__* allowed
  *   gemini  `gemini -p -o stream-json`, built-in tools disabled
- *           (`tools.core: []`), only the trusted keeper server
+ *           (`tools.core: []`), only the trusted Chief Mate server
  */
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import { randomUUID } from 'crypto';
-import type { BrainMessage, KeeperEngine } from './protocol.js';
+import type { BrainMessage, ChiefMateEngine } from './protocol.js';
 
 export type TurnMessage = Omit<BrainMessage, 'id' | 'ts'>;
 
 export interface EngineContext {
   brainDir: string;
-  /** The Keeper persona (AGENTS.md). */
+  /** The Chief Mate persona (AGENTS.md). */
   persona: string;
-  /** How to launch the keeper MCP server. */
+  /** How to launch the Chief Mate MCP server. */
   mcpCommand: string;
   mcpArgs: string[];
   /** '' leaves the engine on its own default model. */
@@ -55,22 +55,24 @@ export interface LineResult {
   sessionId?: string;
 }
 
-/** Turns one engine's stdout lines into Keeper messages. */
+/** Turns one engine's stdout lines into Chief Mate messages. */
 export interface EngineParser {
   line(line: string): LineResult;
   /** Flushes anything buffered when the process exits. */
   end(): TurnMessage[];
 }
 
-export interface KeeperEngineSpec {
-  id: KeeperEngine;
+export interface ChiefMateEngineSpec {
+  id: ChiefMateEngine;
   label: string;
   binary: string;
   prepare(ctx: EngineContext): EngineTurn;
   parser(): EngineParser;
 }
 
-const MCP_SERVER = 'keeper';
+const MCP_SERVER = 'termates_chief_mate';
+/** What tool labels call the Chief Mate server. */
+export const CHIEF_MATE_TOOL_LABEL = 'chief-mate';
 const TOOL_SUMMARY_MAX = 600;
 
 const parseJson = (line: string): Record<string, unknown> | null => {
@@ -91,8 +93,11 @@ const summarize = (value: unknown): string => {
   }
 };
 
-/** "mcp__keeper__ask_agent" / "mcp_keeper_ask_agent" → "keeper/ask_agent". */
+/** "mcp__termates_chief_mate__ask_agent" / "mcp_termates_chief_mate_ask_agent" → "chief-mate/ask_agent". */
 export function toolLabel(name: string): string {
+  for (const prefix of [`mcp__${MCP_SERVER}__`, `mcp_${MCP_SERVER}_`]) {
+    if (name.startsWith(prefix)) return `${CHIEF_MATE_TOOL_LABEL}/${name.slice(prefix.length)}`;
+  }
   const match = /^mcp_{1,2}([a-z0-9-]+?)_{1,2}(.+)$/i.exec(name);
   return match ? `${match[1]}/${match[2]}` : name;
 }
@@ -118,7 +123,7 @@ function userCodexDefaults(): string[] {
   return out;
 }
 
-/** Codex built-in tools the Keeper must not have (`codex features list`). */
+/** Codex built-in tools the Chief Mate must not have (`codex features list`). */
 const CODEX_DISABLED_FEATURES = [
   'shell_tool',
   'unified_exec',
@@ -156,7 +161,7 @@ export function syncNewerAuth(from: string, to: string): void {
   }
 }
 
-const codex: KeeperEngineSpec = {
+const codex: ChiefMateEngineSpec = {
   id: 'codex',
   label: 'Codex',
   binary: 'codex',
@@ -165,16 +170,16 @@ const codex: KeeperEngineSpec = {
     fs.mkdirSync(home, { recursive: true });
     const defaults = userCodexDefaults().filter((line) => !(ctx.model && line.startsWith('model')));
     const config = [
-      '# Termates Keeper — managed by Termates. Do not edit.',
+      '# Termates Chief Mate — managed by Termates. Do not edit.',
       ...defaults,
       ...(ctx.model ? [`model = ${tomlStr(ctx.model)}`] : []),
-      // Read-only and never asks: the Keeper acts only through its MCP tools,
+      // Read-only and never asks: the Chief Mate acts only through its MCP tools,
       // which are pre-approved below.
       'sandbox_mode = "read-only"',
       'approval_policy = "never"',
       '',
       // No shell (even a read-only one can read files), browser, computer or
-      // app tools — only the keeper toolset.
+      // app tools — only the Chief Mate toolset.
       '[features]',
       ...CODEX_DISABLED_FEATURES.map((feature) => `${feature} = false`),
       '',
@@ -185,10 +190,10 @@ const codex: KeeperEngineSpec = {
       '',
     ].join('\n');
     fs.writeFileSync(path.join(home, 'config.toml'), config, 'utf-8');
-    // The Keeper runs on the user's own Codex subscription.
+    // The Chief Mate runs on the user's own Codex subscription.
     const userAuth = path.join(os.homedir(), '.codex', 'auth.json');
-    const keeperAuth = path.join(home, 'auth.json');
-    syncNewerAuth(userAuth, keeperAuth);
+    const chiefMateAuth = path.join(home, 'auth.json');
+    syncNewerAuth(userAuth, chiefMateAuth);
     fs.writeFileSync(path.join(ctx.brainDir, 'AGENTS.md'), ctx.persona, 'utf-8');
 
     const lastMessageFile = path.join(ctx.brainDir, `lastmsg-${randomUUID()}.txt`);
@@ -206,7 +211,7 @@ const codex: KeeperEngineSpec = {
       lastMessageFile,
       // Codex rotates the refresh token when it refreshes; hand a refreshed
       // login back, or the user's own cligents are left holding a dead token.
-      afterRun: () => syncNewerAuth(keeperAuth, userAuth),
+      afterRun: () => syncNewerAuth(chiefMateAuth, userAuth),
     };
   },
   parser() {
@@ -223,7 +228,7 @@ const codex: KeeperEngineSpec = {
         }
         if (obj.type === 'turn.failed' || obj.type === 'error') {
           const e = (obj.error || obj) as { message?: string };
-          return { messages: [{ role: 'error', text: e.message || 'The Keeper turn failed.' }] };
+          return { messages: [{ role: 'error', text: e.message || 'The Chief Mate turn failed.' }] };
         }
         return { messages: [] };
       },
@@ -248,7 +253,9 @@ function codexItem(item: Record<string, unknown> | undefined): TurnMessage | nul
   }
   if (type === 'mcp_tool_call' || type.includes('mcp') || type.includes('tool_call')) {
     const name = String(item.tool || item.name || item.tool_name || 'tool');
-    const server = item.server ? `${String(item.server)}/` : '';
+    const server = item.server
+      ? `${item.server === MCP_SERVER ? CHIEF_MATE_TOOL_LABEL : String(item.server)}/`
+      : '';
     return {
       role: 'tool',
       tool: server + name,
@@ -261,7 +268,7 @@ function codexItem(item: Record<string, unknown> | undefined): TurnMessage | nul
 
 // ─────────────────────────── Claude ───────────────────────────
 
-const claude: KeeperEngineSpec = {
+const claude: ChiefMateEngineSpec = {
   id: 'claude',
   label: 'Claude',
   binary: 'claude',
@@ -283,7 +290,7 @@ const claude: KeeperEngineSpec = {
       '-p',
       '--output-format', 'stream-json',
       '--verbose',
-      // No built-in tools at all — only the keeper MCP server.
+      // No built-in tools at all — only the Chief Mate MCP server.
       '--tools', '',
       '--strict-mcp-config',
       '--mcp-config', mcpConfig,
@@ -317,7 +324,7 @@ const claude: KeeperEngineSpec = {
           return { messages, sessionId };
         }
         if (obj.type === 'result' && obj.is_error) {
-          const text = typeof obj.result === 'string' && obj.result ? obj.result : 'The Keeper turn failed.';
+          const text = typeof obj.result === 'string' && obj.result ? obj.result : 'The Chief Mate turn failed.';
           return { messages: [{ role: 'error', text }], sessionId };
         }
         return { messages: [], sessionId };
@@ -329,7 +336,7 @@ const claude: KeeperEngineSpec = {
 
 // ─────────────────────────── Gemini ───────────────────────────
 
-const gemini: KeeperEngineSpec = {
+const gemini: ChiefMateEngineSpec = {
   id: 'gemini',
   label: 'Gemini',
   binary: 'gemini',
@@ -397,7 +404,7 @@ const gemini: KeeperEngineSpec = {
           const messages = flush();
           if (obj.status === 'error') {
             const e = obj.error as { message?: string } | undefined;
-            messages.push({ role: 'error', text: e?.message || 'The Keeper turn failed.' });
+            messages.push({ role: 'error', text: e?.message || 'The Chief Mate turn failed.' });
           }
           return { messages };
         }
@@ -408,7 +415,7 @@ const gemini: KeeperEngineSpec = {
   },
 };
 
-export const KEEPER_ENGINE_SPECS: Record<KeeperEngine, KeeperEngineSpec> = { codex, claude, gemini };
+export const CHIEF_MATE_ENGINE_SPECS: Record<ChiefMateEngine, ChiefMateEngineSpec> = { codex, claude, gemini };
 
 /** Whether an executable named `binary` is on PATH. */
 export function isOnPath(binary: string): boolean {

@@ -89,10 +89,10 @@ export interface BrainMessage {
 
 export type BrainStatus = 'idle' | 'thinking';
 
-export type KeeperEngine = 'codex' | 'claude' | 'gemini';
+export type ChiefMateEngine = 'codex' | 'claude' | 'gemini';
 
-export interface KeeperEngineInfo {
-  id: KeeperEngine;
+export interface ChiefMateEngineInfo {
+  id: ChiefMateEngine;
   label: string;
   available: boolean;
 }
@@ -107,10 +107,10 @@ export interface BrainConversationMeta {
 export interface BrainState {
   messages: BrainMessage[];
   status: BrainStatus;
-  engine: KeeperEngine;
+  engine: ChiefMateEngine;
   /** '' is the engine's own default model. */
   model: string;
-  engines: KeeperEngineInfo[];
+  engines: ChiefMateEngineInfo[];
   currentId: string;
   conversations: BrainConversationMeta[];
 }
@@ -148,7 +148,7 @@ export type WSClientMessage =
   | { type: 'brain:abort' }
   | { type: 'brain:switch'; conversationId: string }
   | { type: 'brain:delete'; conversationId: string }
-  | { type: 'brain:settings'; engine: KeeperEngine; model?: string }
+  | { type: 'brain:settings'; engine: ChiefMateEngine; model?: string }
   | { type: 'login:start'; cli: string; cols: number; rows: number }
   | { type: 'login:input'; data: string }
   | { type: 'login:resize'; cols: number; rows: number }

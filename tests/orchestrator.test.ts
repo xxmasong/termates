@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
 
-import type { BrainEvent, KeeperEngine } from '../src/daemon/protocol.js';
+import type { BrainEvent, ChiefMateEngine } from '../src/daemon/protocol.js';
 
 /**
  * Stand-in engine CLIs on PATH: each logs how it was called and streams a
@@ -46,7 +46,7 @@ describe('Orchestrator engines', () => {
 
   const calls = () =>
     fs.readFileSync(log, 'utf-8').trim().split('\n').map((line) => JSON.parse(line) as {
-      name: KeeperEngine;
+      name: ChiefMateEngine;
       args: string[];
       stdin: string;
     });
@@ -71,8 +71,8 @@ describe('Orchestrator engines', () => {
 
   it('runs the chosen engine, resumes its session and recaps on a switch', async () => {
     const events: BrainEvent[] = [];
-    const keeper = new Orchestrator((event) => events.push(event));
-    const state = keeper.getState();
+    const chiefMate = new Orchestrator((event) => events.push(event));
+    const state = chiefMate.getState();
     assert.equal(state.engine, 'codex');
     assert.deepEqual(
       state.engines.map((e) => [e.id, e.available]),
@@ -83,9 +83,9 @@ describe('Orchestrator engines', () => {
       ],
     );
 
-    keeper.setSettings('claude', 'haiku');
-    await keeper.send('first question');
-    await keeper.send('second question');
+    chiefMate.setSettings('claude', 'haiku');
+    await chiefMate.send('first question');
+    await chiefMate.send('second question');
     const [first, second] = calls();
     assert.equal(first.name, 'claude');
     assert.equal(flag(first.args, '--model'), 'haiku');
@@ -94,38 +94,38 @@ describe('Orchestrator engines', () => {
     assert.equal(flag(second.args, '--resume'), session);
     assert.match(first.stdin, /^first question/);
 
-    keeper.setSettings('gemini', '');
-    await keeper.send('third question');
+    chiefMate.setSettings('gemini', '');
+    await chiefMate.send('third question');
     const third = calls()[2];
     assert.equal(third.name, 'gemini');
     const prompt = flag(third.args, '-p');
     assert.match(prompt, /Earlier in this conversation/);
     assert.match(prompt, /User: first question/);
-    assert.match(prompt, /Keeper: claude answer/);
+    assert.match(prompt, /Chief Mate: claude answer/);
     assert.ok(prompt.includes('third question'));
 
     assert.deepEqual(
-      keeper.getState().messages.filter((m) => m.role === 'assistant').map((m) => m.text),
+      chiefMate.getState().messages.filter((m) => m.role === 'assistant').map((m) => m.text),
       ['claude answer', 'claude answer', 'gemini answer'],
     );
 
     // Back on claude: its session still exists, so no recap and a resume, and
     // its saved model comes back without being sent again.
-    keeper.setSettings('claude');
-    assert.equal(keeper.getState().model, 'haiku');
-    await keeper.send('fourth');
+    chiefMate.setSettings('claude');
+    assert.equal(chiefMate.getState().model, 'haiku');
+    await chiefMate.send('fourth');
     const fourth = calls()[3];
     assert.equal(flag(fourth.args, '--resume'), session);
     assert.match(fourth.stdin, /^fourth/);
   });
 
   it('keeps the settings across restarts and ignores invalid ones', () => {
-    const keeper = new Orchestrator(() => {});
-    assert.equal(keeper.getState().engine, 'claude');
-    assert.equal(keeper.getState().model, 'haiku');
-    keeper.setSettings('shell' as KeeperEngine, '');
-    keeper.setSettings('codex', '--dangerously-bypass-approvals-and-sandbox');
-    assert.equal(keeper.getState().engine, 'claude');
+    const chiefMate = new Orchestrator(() => {});
+    assert.equal(chiefMate.getState().engine, 'claude');
+    assert.equal(chiefMate.getState().model, 'haiku');
+    chiefMate.setSettings('shell' as ChiefMateEngine, '');
+    chiefMate.setSettings('codex', '--dangerously-bypass-approvals-and-sandbox');
+    assert.equal(chiefMate.getState().engine, 'claude');
   });
 
   it('migrates a pre-engine conversation thread to the codex session', async () => {
@@ -139,11 +139,32 @@ describe('Orchestrator engines', () => {
         currentId: 'c1',
       }),
     );
-    const keeper = new Orchestrator(() => {});
-    assert.equal(keeper.getState().engine, 'codex');
-    await keeper.send('continue');
+    const chiefMate = new Orchestrator(() => {});
+    assert.equal(chiefMate.getState().engine, 'codex');
+    await chiefMate.send('continue');
     const last = calls().at(-1)!;
     assert.equal(last.name, 'codex');
     assert.deepEqual(last.args.slice(0, 3), ['exec', 'resume', 'old-thread']);
+  });
+
+  it('shows tool calls stored before the Chief Mate rename under its new label', () => {
+    const brain = path.join(process.env.HOME!, '.termates', 'brain');
+    const messages = [
+      { id: 'm1', role: 'tool', tool: 'keeper/list_projects', text: '', ts: 'x' },
+      { id: 'm2', role: 'tool', tool: 'shell', text: '$ ls', ts: 'x' },
+      { id: 'm3', role: 'assistant', text: 'done', ts: 'x' },
+    ];
+    fs.writeFileSync(
+      path.join(brain, 'state.json'),
+      JSON.stringify({
+        conversations: [{ id: 'c2', title: 'Old', sessions: {}, messages, createdAt: 'x', updatedAt: 'x' }],
+        currentId: 'c2',
+      }),
+    );
+    const chiefMate = new Orchestrator(() => {});
+    assert.deepEqual(
+      chiefMate.getState().messages.map((m) => m.tool),
+      ['chief-mate/list_projects', 'shell', undefined],
+    );
   });
 });

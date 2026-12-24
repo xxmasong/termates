@@ -31,7 +31,7 @@ builder.subscriptionFields((t) => ({
     resolve: (event) => event,
   }),
   orgChanged: t.boolean({
-    description: 'Projects or agents were created or changed (e.g. by the Keeper).',
+    description: 'Projects or agents were created or changed (e.g. by the Chief Mate).',
     subscribe: (_root, _args, ctx) => ctx.pubsub.subscribe('orgChanged'),
     resolve: () => true,
   }),

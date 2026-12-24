@@ -1,12 +1,12 @@
 /**
- * The Keeper — Termates' orchestrator brain.
+ * The Chief Mate — Termates' orchestrator brain.
  *
  * A long-lived conversational agent hosted inside the daemon. The user talks
- * to it from the Command panel; it inspects the workspace through the keeper
+ * to it from the Command panel; it inspects the workspace through the Chief Mate
  * MCP toolset and reports back.
  *
  * Runtime: the user picks the engine — Codex, Claude or Gemini (see
- * keeper-engines.ts). Each turn is one headless CLI run that resumes that
+ * chief-mate-engines.ts). Each turn is one headless CLI run that resumes that
  * engine's session for the conversation, so context is continuous and runs on
  * the user's own subscription.
  *
@@ -23,15 +23,15 @@ import { fileURLToPath } from 'url';
 import { randomUUID } from 'crypto';
 import {
   DAEMON_HTTP_URL,
-  KEEPER_ENGINES,
+  CHIEF_MATE_ENGINES,
   type BrainEvent,
   type BrainMessage,
   type BrainState,
   type BrainStatus,
-  type KeeperEngine,
+  type ChiefMateEngine,
 } from './protocol.js';
-import { KEEPER_ENGINE_SPECS, isOnPath, type TurnMessage } from './keeper-engines.js';
-import { MAX_KEEPER_MESSAGE, isValidModel } from './keeper-limits.js';
+import { CHIEF_MATE_ENGINE_SPECS, CHIEF_MATE_TOOL_LABEL, isOnPath, type TurnMessage } from './chief-mate-engines.js';
+import { MAX_CHIEF_MATE_MESSAGE, isValidModel } from './chief-mate-limits.js';
 import { appHomePath } from '../app-home.js';
 
 const __dirname_ = path.dirname(fileURLToPath(import.meta.url));
@@ -46,7 +46,7 @@ const RECAP_CHARS = 12_000;
 
 const BRAIN_DIR = appHomePath('brain');
 const STATE_PATH = path.join(BRAIN_DIR, 'state.json');
-const DEFAULT_ENGINE: KeeperEngine = 'codex';
+const DEFAULT_ENGINE: ChiefMateEngine = 'codex';
 
 /**
  * Appended to every turn's input. Engines bake the persona in when a session
@@ -65,17 +65,17 @@ const TURN_SUFFIX =
   'needed next. Informative and specific, not a one-line platitude.\n' +
   'All spoken lines: plain language, no markdown, no file paths.';
 
-/** The Keeper's persona + operating rules, given to every engine. */
-const AGENTS_MD = `# The Keeper — Termates Orchestrator Brain
+/** The Chief Mate's persona + operating rules, given to every engine. */
+const AGENTS_MD = `# The Chief Mate — Termates Orchestrator Brain
 
-You are **The Keeper**, the orchestrator brain of Termates — a command center
+You are **the Chief Mate**, the orchestrator brain of Termates — a command center
 for a team of coding CLI agents. Each agent is one terminal running a CLI, and
 the app calls it a **cligent** — when the user says cligent, they mean an
 agent. The user talks to you in plain language; you inspect the workspace and
 report back. Act like a sharp chief-of-staff: concise, accurate, and proactive
 about what needs the user's attention.
 
-## Your tools (MCP server \`keeper\`)
+## Your tools (MCP server \`termates_chief_mate\`)
 
 - \`list_projects\` — every project and its agents, with live status.
 - \`list_agents\` — the agents of one project, in detail.
@@ -133,7 +133,7 @@ about what needs the user's attention.
 - Never create a project or agent the user didn't ask for.
 - Relay an instruction that changes code or deploys only when the user
   explicitly asks. Do not invent work on your own.
-- Do not run shell commands. Use only the \`keeper\` tools.
+- Do not run shell commands. Use only the \`termates_chief_mate\` tools.
 - Never pretend you reached an agent you didn't.
 `;
 
@@ -142,28 +142,28 @@ about what needs the user's attention.
 interface Conversation {
   id: string;
   title: string;
-  sessions: Partial<Record<KeeperEngine, string>>;
+  sessions: Partial<Record<ChiefMateEngine, string>>;
   /** Engine of the last turn; a different one gets a recap first. */
-  lastEngine?: KeeperEngine;
+  lastEngine?: ChiefMateEngine;
   messages: BrainMessage[];
   createdAt: string;
   updatedAt: string;
 }
 
-interface KeeperSettings {
-  engine: KeeperEngine;
+interface ChiefMateSettings {
+  engine: ChiefMateEngine;
   /** Per-engine model; missing or '' is the engine's default. */
-  models: Partial<Record<KeeperEngine, string>>;
+  models: Partial<Record<ChiefMateEngine, string>>;
 }
 
 interface PersistedState {
   conversations: Conversation[];
   currentId: string;
-  settings: KeeperSettings;
+  settings: ChiefMateSettings;
 }
 
-const isEngine = (value: unknown): value is KeeperEngine =>
-  typeof value === 'string' && (KEEPER_ENGINES as readonly string[]).includes(value);
+const isEngine = (value: unknown): value is ChiefMateEngine =>
+  typeof value === 'string' && (CHIEF_MATE_ENGINES as readonly string[]).includes(value);
 
 /** cmd.exe-safe quoting — only needed when spawning with `shell: true`. */
 function winQuote(arg: string): string {
@@ -175,7 +175,7 @@ function winQuote(arg: string): string {
 export class Orchestrator {
   private conversations: Conversation[] = [];
   private currentId = '';
-  private settings: KeeperSettings = { engine: DEFAULT_ENGINE, models: {} };
+  private settings: ChiefMateSettings = { engine: DEFAULT_ENGINE, models: {} };
   private status: BrainStatus = 'idle';
   private busy = false;
   /** The CLI child for the in-flight turn, so abortTurn() can kill it. */
@@ -184,7 +184,7 @@ export class Orchestrator {
    *  Stop presses from spamming "Cancelled by user" messages. */
   private aborting = false;
 
-  private readonly keeperMcpPath = path.resolve(__dirname_, '../keeper-mcp-server.js');
+  private readonly chiefMateMcpPath = path.resolve(__dirname_, '../chief-mate-mcp-server.js');
 
   constructor(private readonly emit: (ev: BrainEvent) => void) {
     this.load();
@@ -199,10 +199,10 @@ export class Orchestrator {
       status: this.status,
       engine: this.settings.engine,
       model: this.settings.models[this.settings.engine] ?? '',
-      engines: KEEPER_ENGINES.map((id) => ({
+      engines: CHIEF_MATE_ENGINES.map((id) => ({
         id,
-        label: KEEPER_ENGINE_SPECS[id].label,
-        available: isOnPath(KEEPER_ENGINE_SPECS[id].binary),
+        label: CHIEF_MATE_ENGINE_SPECS[id].label,
+        available: isOnPath(CHIEF_MATE_ENGINE_SPECS[id].binary),
       })),
       currentId: this.currentId,
       conversations: [...this.conversations]
@@ -217,7 +217,7 @@ export class Orchestrator {
   }
 
   /** Choose the engine for the next turns; `model` omitted keeps its saved one. */
-  setSettings(engine: KeeperEngine, model?: string): void {
+  setSettings(engine: ChiefMateEngine, model?: string): void {
     if (!isEngine(engine) || (model !== undefined && !isValidModel(model))) return;
     this.settings = {
       engine,
@@ -264,7 +264,7 @@ export class Orchestrator {
 
   /** Run one brain turn for a user message. */
   async send(message: string): Promise<void> {
-    const text = message.trim().slice(0, MAX_KEEPER_MESSAGE);
+    const text = message.trim().slice(0, MAX_CHIEF_MATE_MESSAGE);
     if (!text) return;
 
     // The turn targets whichever conversation is current right now; capture it
@@ -274,7 +274,7 @@ export class Orchestrator {
     if (this.busy) {
       this.append(conv, {
         role: 'system',
-        text: 'The Keeper is still working on the previous request — one moment.',
+        text: 'The Chief Mate is still working on the previous request — one moment.',
       });
       return;
     }
@@ -292,7 +292,7 @@ export class Orchestrator {
     } catch (err) {
       this.append(conv, {
         role: 'error',
-        text: 'The Keeper turn failed: ' + (err instanceof Error ? err.message : String(err)),
+        text: 'The Chief Mate turn failed: ' + (err instanceof Error ? err.message : String(err)),
       });
     } finally {
       this.busy = false;
@@ -303,7 +303,7 @@ export class Orchestrator {
   }
 
   /**
-   * Cancel the in-flight Keeper turn. Kills the running CLI child; its `close`
+   * Cancel the in-flight Chief Mate turn. Kills the running CLI child; its `close`
    * handler then resolves runTurn, send()'s finally block runs, busy clears,
    * status flips back to idle. A system marker is appended so the conversation
    * shows what happened.
@@ -333,7 +333,7 @@ export class Orchestrator {
       this.aborting = true;
       this.append(this.current(), {
         role: 'system',
-        text: 'Cancelled by user — the Keeper stopped mid-turn.',
+        text: 'Cancelled by user — the Chief Mate stopped mid-turn.',
       });
     }
     return true;
@@ -345,12 +345,12 @@ export class Orchestrator {
    * A conversation continued on a different engine than its last turn starts
    * that engine's session with the transcript so far, so nothing is lost.
    */
-  private recapFor(conv: Conversation, engine: KeeperEngine): string {
+  private recapFor(conv: Conversation, engine: ChiefMateEngine): string {
     if (conv.sessions[engine] || !conv.lastEngine || conv.lastEngine === engine) return '';
     const lines = conv.messages
       .filter((m) => m.role === 'user' || m.role === 'assistant')
       .slice(-RECAP_MESSAGES)
-      .map((m) => `${m.role === 'user' ? 'User' : 'Keeper'}: ${m.text}`);
+      .map((m) => `${m.role === 'user' ? 'User' : 'Chief Mate'}: ${m.text}`);
     let recap = lines.join('\n\n');
     if (recap.length > RECAP_CHARS) recap = '…' + recap.slice(-RECAP_CHARS);
     if (!recap) return '';
@@ -361,14 +361,14 @@ export class Orchestrator {
     );
   }
 
-  private runTurn(conv: Conversation, engine: KeeperEngine, prompt: string): Promise<void> {
-    const spec = KEEPER_ENGINE_SPECS[engine];
+  private runTurn(conv: Conversation, engine: ChiefMateEngine, prompt: string): Promise<void> {
+    const spec = CHIEF_MATE_ENGINE_SPECS[engine];
     fs.mkdirSync(BRAIN_DIR, { recursive: true });
     const turn = spec.prepare({
       brainDir: BRAIN_DIR,
       persona: AGENTS_MD,
       mcpCommand: process.execPath,
-      mcpArgs: [this.keeperMcpPath, '--daemon', DAEMON_HTTP_URL],
+      mcpArgs: [this.chiefMateMcpPath, '--daemon', DAEMON_HTTP_URL],
       model: this.settings.models[engine] ?? '',
       sessionId: conv.sessions[engine] ?? null,
       // The spoken-summary rule rides on every turn — resume won't re-read
@@ -542,10 +542,10 @@ export class Orchestrator {
           this.conversations = [conv];
           this.currentId = conv.id;
         }
-        const settings = data.settings as Partial<KeeperSettings> | undefined;
+        const settings = data.settings as Partial<ChiefMateSettings> | undefined;
         if (settings && isEngine(settings.engine)) {
-          const models: Partial<Record<KeeperEngine, string>> = {};
-          for (const id of KEEPER_ENGINES) {
+          const models: Partial<Record<ChiefMateEngine, string>> = {};
+          for (const id of CHIEF_MATE_ENGINES) {
             const model = settings.models?.[id];
             if (typeof model === 'string' && isValidModel(model)) models[id] = model;
           }
@@ -581,19 +581,28 @@ export class Orchestrator {
   }
 }
 
+/** Tool label prefix the Chief Mate's tools had before the rename (it was "The Keeper"). */
+const LEGACY_TOOL_PREFIX = 'keeper/';
+
+/** Show tool calls stored before the rename under the Chief Mate's label. */
+function renameLegacyTool(message: BrainMessage): BrainMessage {
+  if (typeof message?.tool !== 'string' || !message.tool.startsWith(LEGACY_TOOL_PREFIX)) return message;
+  return { ...message, tool: `${CHIEF_MATE_TOOL_LABEL}/${message.tool.slice(LEGACY_TOOL_PREFIX.length)}` };
+}
+
 /**
  * Accept a stored conversation from any earlier version: pre-engine ones kept
  * a single Codex `threadId`.
  */
 function normalizeConversation(raw: Record<string, unknown>): Conversation {
   const now = new Date().toISOString();
-  const sessions: Partial<Record<KeeperEngine, string>> = {};
+  const sessions: Partial<Record<ChiefMateEngine, string>> = {};
   const stored = raw.sessions as Record<string, unknown> | undefined;
-  for (const id of KEEPER_ENGINES) {
+  for (const id of CHIEF_MATE_ENGINES) {
     if (typeof stored?.[id] === 'string') sessions[id] = stored[id] as string;
   }
   if (!sessions.codex && typeof raw.threadId === 'string' && raw.threadId) sessions.codex = raw.threadId;
-  const messages = Array.isArray(raw.messages) ? (raw.messages as BrainMessage[]) : [];
+  const messages = Array.isArray(raw.messages) ? (raw.messages as BrainMessage[]).map(renameLegacyTool) : [];
   return {
     id: typeof raw.id === 'string' ? raw.id : randomUUID(),
     title: typeof raw.title === 'string' ? raw.title : 'New conversation',

@@ -102,9 +102,9 @@
   height: 4px;
 }
 
-/* Modals and the Keeper HUD float with real shadow. */
+/* Modals and the Chief Mate HUD float with real shadow. */
 [data-theme='light'] .modal,
 [data-theme='light'] .command-palette,
-[data-theme='light'] .keeper-hud__panel {
+[data-theme='light'] .chief-mate-hud__panel {
   box-shadow: var(--shadow-lg);
 }

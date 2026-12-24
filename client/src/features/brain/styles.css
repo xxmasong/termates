@@ -45,7 +45,7 @@
   white-space: nowrap;
 }
 
-.keeper-engine-bar {
+.chief-mate-engine-bar {
   border-bottom: 1px solid var(--border);
   display: flex;
   flex: 0 0 auto;
@@ -53,7 +53,7 @@
   padding: 6px 8px;
 }
 
-.keeper-engine-bar .agent-model-bar__select {
+.chief-mate-engine-bar .agent-model-bar__select {
   flex: 1;
   max-width: none;
   min-width: 0;
@@ -242,19 +242,19 @@
   font-size: 10.5px;
 }
 
-.keeper-hud {
-  bottom: var(--keeper-hud-bottom);
+.chief-mate-hud {
+  bottom: var(--chief-mate-hud-bottom);
   position: fixed;
-  right: var(--keeper-hud-right);
+  right: var(--chief-mate-hud-right);
   z-index: 180;
 }
 
-.app-shell:has(.codex-compose) ~ .keeper-hud,
-.app-shell:has(.messages-panel__composer) ~ .keeper-hud {
-  bottom: calc(var(--keeper-hud-bottom) + var(--keeper-hud-composer-lift));
+.app-shell:has(.codex-compose) ~ .chief-mate-hud,
+.app-shell:has(.messages-panel__composer) ~ .chief-mate-hud {
+  bottom: calc(var(--chief-mate-hud-bottom) + var(--chief-mate-hud-composer-lift));
 }
 
-.keeper-hud__orb {
+.chief-mate-hud__orb {
   background: radial-gradient(circle at 50% 38%, var(--bg-3), var(--bg-1));
   border: none;
   border-radius: 50%;
@@ -263,22 +263,22 @@
     0 0 0 1px var(--border);
   cursor: pointer;
   display: grid;
-  height: var(--keeper-hud-size);
+  height: var(--chief-mate-hud-size);
   padding: 0;
   place-items: center;
   position: relative;
   transition: box-shadow 0.18s ease;
-  width: var(--keeper-hud-size);
+  width: var(--chief-mate-hud-size);
 }
 
-.keeper-hud__orb:hover,
-.keeper-hud__orb--thinking {
+.chief-mate-hud__orb:hover,
+.chief-mate-hud__orb--thinking {
   box-shadow:
     0 8px 28px rgba(0, 0, 0, 0.5),
     0 0 0 1px var(--accent);
 }
 
-.keeper-hud__core {
+.chief-mate-hud__core {
   color: var(--accent);
   display: grid;
   place-items: center;
@@ -286,11 +286,11 @@
   z-index: 2;
 }
 
-.keeper-hud__orb--idle .keeper-hud__core {
-  animation: keeper-breathe 3.6s ease-in-out infinite;
+.chief-mate-hud__orb--idle .chief-mate-hud__core {
+  animation: chief-mate-breathe 3.6s ease-in-out infinite;
 }
 
-.keeper-hud__ring {
+.chief-mate-hud__ring {
   border: 1.5px solid var(--accent);
   border-radius: 50%;
   inset: 0;
@@ -299,22 +299,22 @@
   position: absolute;
 }
 
-.keeper-hud__orb--listening .keeper-hud__ring {
-  animation: keeper-ring 1.7s ease-out infinite;
+.chief-mate-hud__orb--listening .chief-mate-hud__ring {
+  animation: chief-mate-ring 1.7s ease-out infinite;
 }
 
-.keeper-hud__orb--listening .keeper-hud__ring--second {
+.chief-mate-hud__orb--listening .chief-mate-hud__ring--second {
   animation-delay: 0.85s;
 }
 
-.keeper-hud__orb--thinking .keeper-hud__ring {
-  animation: keeper-spin 0.85s linear infinite;
+.chief-mate-hud__orb--thinking .chief-mate-hud__ring {
+  animation: chief-mate-spin 0.85s linear infinite;
   border-color: transparent;
   border-top-color: var(--accent);
   opacity: 1;
 }
 
-.keeper-hud__badge {
+.chief-mate-hud__badge {
   background: var(--attn);
   border-radius: 9px;
   box-shadow: 0 0 0 2px var(--bg-1);
@@ -332,8 +332,8 @@
   z-index: 3;
 }
 
-.keeper-hud__panel {
-  animation: keeper-pop 0.18s ease;
+.chief-mate-hud__panel {
+  animation: chief-mate-pop 0.18s ease;
   background: var(--bg-1);
   border: 1px solid var(--border);
   border-radius: 14px;
@@ -345,21 +345,21 @@
   width: 332px;
 }
 
-.keeper-hud__header,
-.keeper-hud__compose,
-.keeper-hud__wake,
-.keeper-hud__status {
+.chief-mate-hud__header,
+.chief-mate-hud__compose,
+.chief-mate-hud__wake,
+.chief-mate-hud__status {
   align-items: center;
   display: flex;
 }
 
-.keeper-hud__header {
+.chief-mate-hud__header {
   border-bottom: 1px solid var(--border);
   gap: 8px;
   padding: 10px 10px 10px 12px;
 }
 
-.keeper-hud__mini-orb {
+.chief-mate-hud__mini-orb {
   background: var(--accent-soft);
   border-radius: 50%;
   color: var(--accent);
@@ -370,30 +370,30 @@
   width: 24px;
 }
 
-.keeper-hud__mini-orb--thinking {
-  animation: keeper-breathe 1.4s ease-in-out infinite;
+.chief-mate-hud__mini-orb--thinking {
+  animation: chief-mate-breathe 1.4s ease-in-out infinite;
 }
 
-.keeper-hud__title {
+.chief-mate-hud__title {
   color: var(--text-0);
   flex: 1;
   font-size: 12.5px;
   font-weight: 600;
 }
 
-.keeper-hud__wake {
+.chief-mate-hud__wake {
   border-bottom: 1px solid var(--border);
   color: var(--text-3);
   gap: 6px;
   padding: 7px 12px;
 }
 
-.keeper-hud__wake span,
-.keeper-hud__wake code {
+.chief-mate-hud__wake span,
+.chief-mate-hud__wake code {
   font-size: 11px;
 }
 
-.keeper-hud__wake code {
+.chief-mate-hud__wake code {
   background: var(--bg-2);
   border: 1px solid var(--border);
   border-radius: 6px;
@@ -403,7 +403,7 @@
   padding: 3px 6px;
 }
 
-.keeper-hud__status {
+.chief-mate-hud__status {
   border-bottom: 1px solid var(--border);
   color: var(--text-2);
   font-size: 11px;
@@ -411,13 +411,13 @@
   padding: 9px 13px;
 }
 
-.keeper-hud__status span {
+.chief-mate-hud__status span {
   align-items: center;
   display: flex;
   gap: 5px;
 }
 
-.keeper-hud__awaiting {
+.chief-mate-hud__awaiting {
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -426,7 +426,7 @@
   padding: 5px;
 }
 
-.keeper-hud__awaiting-row {
+.chief-mate-hud__awaiting-row {
   align-items: center;
   background: transparent;
   border: none;
@@ -438,28 +438,28 @@
   width: 100%;
 }
 
-.keeper-hud__awaiting-row:hover {
+.chief-mate-hud__awaiting-row:hover {
   background: var(--bg-2);
 }
 
-.keeper-hud__awaiting-row .status-dot {
+.chief-mate-hud__awaiting-row .status-dot {
   flex-shrink: 0;
   height: 7px;
   width: 7px;
 }
 
-.keeper-hud__awaiting-name {
+.chief-mate-hud__awaiting-name {
   color: var(--text-0);
   font-size: 12px;
 }
 
-.keeper-hud__awaiting-project {
+.chief-mate-hud__awaiting-project {
   color: var(--text-3);
   font-size: 11px;
   margin-left: auto;
 }
 
-.keeper-hud__reply {
+.chief-mate-hud__reply {
   border-top: 1px solid var(--border);
   color: var(--text-1);
   font-size: 12px;
@@ -470,30 +470,30 @@
   position: relative;
 }
 
-.keeper-hud__working {
+.chief-mate-hud__working {
   align-items: center;
   color: var(--text-2);
   display: flex;
   gap: 6px;
 }
 
-.keeper-hud__dot {
-  animation: keeper-dot 1.2s infinite ease-in-out;
+.chief-mate-hud__dot {
+  animation: chief-mate-dot 1.2s infinite ease-in-out;
   background: var(--accent);
   border-radius: 50%;
   height: 4px;
   width: 4px;
 }
 
-.keeper-hud__dot:nth-child(2) {
+.chief-mate-hud__dot:nth-child(2) {
   animation-delay: 0.14s;
 }
 
-.keeper-hud__dot:nth-child(3) {
+.chief-mate-hud__dot:nth-child(3) {
   animation-delay: 0.28s;
 }
 
-.keeper-hud__clear {
+.chief-mate-hud__clear {
   height: 18px;
   position: absolute;
   right: 4px;
@@ -501,24 +501,24 @@
   width: 18px;
 }
 
-.keeper-hud__reply-text {
+.chief-mate-hud__reply-text {
   word-break: break-word;
 }
 
-.keeper-hud__compose {
+.chief-mate-hud__compose {
   background: var(--bg-1);
   border-top: 1px solid var(--border);
   gap: 6px;
   padding: 9px 10px;
 }
 
-.keeper-hud__mic--on {
+.chief-mate-hud__mic--on {
   animation: status-dot-pulse 1.2s ease-in-out infinite;
   border-color: var(--err);
   color: var(--err);
 }
 
-.keeper-hud__input {
+.chief-mate-hud__input {
   background: var(--bg-2);
   border: 1px solid var(--border);
   border-radius: 8px;
@@ -531,15 +531,15 @@
   padding: 0 10px;
 }
 
-.keeper-hud__input:focus {
+.chief-mate-hud__input:focus {
   border-color: var(--accent);
 }
 
-.keeper-hud__input::placeholder {
+.chief-mate-hud__input::placeholder {
   color: var(--text-3);
 }
 
-@keyframes keeper-breathe {
+@keyframes chief-mate-breathe {
   0%,
   100% {
     opacity: 0.9;
@@ -551,7 +551,7 @@
   }
 }
 
-@keyframes keeper-ring {
+@keyframes chief-mate-ring {
   0% {
     opacity: 0.6;
     transform: scale(0.8);
@@ -562,13 +562,13 @@
   }
 }
 
-@keyframes keeper-spin {
+@keyframes chief-mate-spin {
   to {
     transform: rotate(360deg);
   }
 }
 
-@keyframes keeper-pop {
+@keyframes chief-mate-pop {
   from {
     opacity: 0;
     transform: translateY(10px) scale(0.97);
@@ -579,7 +579,7 @@
   }
 }
 
-@keyframes keeper-dot {
+@keyframes chief-mate-dot {
   0%,
   80%,
   100% {

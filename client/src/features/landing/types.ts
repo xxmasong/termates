@@ -13,7 +13,7 @@ export interface SimStep {
   paneId?: SimPane['id'];
   lines?: readonly string[];
   message?: boolean;
-  keeper?: boolean;
+  chiefMate?: boolean;
 }
 
 export interface NavLink {

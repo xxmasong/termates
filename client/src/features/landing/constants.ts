@@ -17,7 +17,7 @@ export const SESSION_ENDPOINT = '/auth/me';
 
 export const NAV_LINKS: readonly NavLink[] = [
   { label: 'Product', href: '#product' },
-  { label: 'The Keeper', href: '#keeper' },
+  { label: 'The Chief Mate', href: '#chief-mate' },
   { label: 'Compare', href: '#compare' },
   { label: 'Pricing', href: '#pricing' },
   { label: 'FAQ', href: '#faq' },
@@ -33,7 +33,7 @@ export const COPY = {
     eyebrow: 'AGENT ORCHESTRATION, VENDOR-NEUTRAL',
     titleA: 'Your coding agents,',
     titleB: 'working as one team.',
-    body: 'Run Claude Code, Codex, Gemini and OpenCode side by side in real terminals. They message each other, share a project memory, and take direction from the Keeper — an orchestrator you just talk to.',
+    body: 'Run Claude Code, Codex, Gemini and OpenCode side by side in real terminals. They message each other, share a project memory, and take direction from the Chief Mate — an orchestrator you just talk to.',
     primary: 'Try the live demo',
     secondary: 'See how it works',
     micro:
@@ -43,7 +43,7 @@ export const COPY = {
     title: 'checkout-redesign — 4 cligents',
     live: '● live',
     toast: '✉ from codex: orders API now returns {total, currency}',
-    keeper: 'All four agents done. PR ready: 3 files, tests green.',
+    chiefMate: 'All four agents done. PR ready: 3 files, tests green.',
   },
   works: {
     label: 'Bring the agents you already use',
@@ -57,10 +57,10 @@ export const COPY = {
   },
   features: { eyebrow: 'WHAT YOU GET', title: 'A control room, not another chat box.' },
   how: { eyebrow: 'HOW IT WORKS', title: 'From zero to a working team in three steps.' },
-  keeper: {
-    eyebrow: 'MEET THE KEEPER',
+  chiefMate: {
+    eyebrow: 'MEET THE CHIEF MATE',
     title: 'One conversation to run them all.',
-    body: 'The Keeper is an orchestrator agent that can see your whole team. Ask it to spin up a team, check on progress, or get an answer from a specific agent — it does the legwork and reports back.',
+    body: 'The Chief Mate is an orchestrator agent that can see your whole team. Ask it to spin up a team, check on progress, or get an answer from a specific agent — it does the legwork and reports back.',
   },
   compare: {
     eyebrow: "HOW WE'RE DIFFERENT",
@@ -72,7 +72,7 @@ export const COPY = {
   pricing: {
     eyebrow: 'PRICING',
     title: 'Start free. Grow your team.',
-    body: 'Every plan gets every CLI, the Keeper, agent messaging, shared memory and mobile access. Plans differ only in how big your team can get.',
+    body: 'Every plan gets every CLI, the Chief Mate, agent messaging, shared memory and mobile access. Plans differ only in how big your team can get.',
     includedTitle: 'Everything included',
     earlyAccess: 'Early access',
     noCharge: 'No charge during early access',
@@ -95,7 +95,7 @@ export const COPY = {
 } as const;
 export const PRICING_INCLUDED = [
   'Claude Code, Codex, Gemini CLI & OpenCode',
-  'The Keeper orchestrator',
+  'The Chief Mate orchestrator',
   'Agent-to-agent messaging',
   'Shared wiki & files',
   'Works on any device',
@@ -136,7 +136,7 @@ export const SIM_STEPS: readonly SimStep[] = [
   { paneId: 'claude', lines: ['Updating CheckoutSummary.tsx…', '+18 −6  CheckoutSummary.tsx'] },
   { paneId: 'gemini', lines: ['Running e2e: checkout flow', '✓ 9/9 scenarios'] },
   { paneId: 'opencode', lines: ['Writing docs/checkout.md', '✓ wiki updated'] },
-  { keeper: true },
+  { chiefMate: true },
   {},
 ];
 export const FAQ_ENTRIES: readonly FaqEntry[] = [
@@ -240,10 +240,10 @@ export const HOW_STEPS: readonly StepEntry[] = [
   },
   {
     title: 'Direct the team',
-    body: 'Type into any terminal, broadcast to all of them, or just tell the Keeper what you want done.',
+    body: 'Type into any terminal, broadcast to all of them, or just tell the Chief Mate what you want done.',
   },
 ];
-export const KEEPER_BULLETS = [
+export const CHIEF_MATE_BULLETS = [
   'Creates projects and agents on request',
   'Asks any agent a question and waits for the answer',
   'Broadcasts instructions to the whole team',
@@ -255,15 +255,15 @@ export const CHAT_MESSAGES = [
   { type: 'tool', text: '▸ create_agent  claude · frontend' },
   { type: 'tool', text: '▸ create_agent  codex · backend' },
   {
-    speaker: 'Keeper',
-    type: 'keeper',
+    speaker: 'Chief Mate',
+    type: 'chief-mate',
     text: 'Done — two agents are running. Codex is drafting the payments endpoint; Claude will build the form once the contract is in shared files.',
   },
   { speaker: 'You', type: 'user', text: "How's backend doing?" },
   { type: 'tool', text: '▸ ask_agent  codex' },
   {
-    speaker: 'Keeper',
-    type: 'keeper',
+    speaker: 'Chief Mate',
+    type: 'chief-mate',
     text: 'Codex says: "Endpoint and webhook handler done, 12 tests passing. Waiting on the Stripe test key."',
   },
 ] as const;

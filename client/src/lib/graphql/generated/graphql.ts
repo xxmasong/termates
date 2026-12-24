@@ -289,7 +289,7 @@ export type Subscription = {
   /** Every agent status change in this workspace. */
   agentStatus: AgentStatusEvent;
   contentUpdated: ContentUpdatedEvent;
-  /** Projects or agents were created or changed (e.g. by the Keeper). */
+  /** Projects or agents were created or changed (e.g. by the Chief Mate). */
   orgChanged: Scalars['Boolean']['output'];
 };
 

@@ -117,7 +117,7 @@ export const AppHeader = <TValue extends string>({
           {commandHasReply ? <span className="app-header__command-dot" /> : null}
         </button>
         <input
-          aria-label="Ask The Keeper"
+          aria-label="Ask the Chief Mate"
           className="app-header__command-input"
           disabled={commandBusy}
           onChange={(event) => onCommandChange(event.target.value)}

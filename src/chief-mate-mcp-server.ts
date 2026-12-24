@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * Termates Keeper MCP Server
+ * Termates Chief Mate MCP Server
  *
- * Gives the orchestrator brain ("The Keeper") org-level tools to see and
+ * Gives the orchestrator brain ("The Chief Mate") org-level tools to see and
  * command the whole workspace. Spawned as a stdio MCP server by the brain's CLI
  * process; forwards every tool call to the termates-daemon over HTTP.
  *
@@ -181,7 +181,7 @@ async function main() {
   const args = parseArgs();
 
   const server = new Server(
-    { name: 'termates-keeper', version: '0.1.0' },
+    { name: 'termates-chief-mate', version: '0.1.0' },
     { capabilities: { tools: {} } },
   );
 
@@ -740,10 +740,10 @@ async function main() {
 
   const transport = new StdioServerTransport();
   await server.connect(transport);
-  console.error(`[keeper-mcp] connected — daemon ${args.daemonUrl}`);
+  console.error(`[chief-mate-mcp] connected — daemon ${args.daemonUrl}`);
 }
 
 main().catch((e) => {
-  console.error('[keeper-mcp] fatal:', e);
+  console.error('[chief-mate-mcp] fatal:', e);
   process.exit(1);
 });

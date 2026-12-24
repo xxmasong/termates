@@ -12,7 +12,7 @@ import {
   type DaemonMessage,
   type DaemonRpcResults,
   type BrainEvent,
-  type KeeperEngine,
+  type ChiefMateEngine,
   type AgentDispatch,
   type CodexItem,
 } from './protocol.js';
@@ -201,7 +201,7 @@ export class DaemonClient {
   newBrainConversation(): void {
     this.command({ op: 'brain:new' });
   }
-  /** Cancel the in-flight Keeper turn (kill the Codex child process). */
+  /** Cancel the in-flight Chief Mate turn (kill the Codex child process). */
   abortBrain(): void {
     this.command({ op: 'brain:abort' });
   }
@@ -209,8 +209,8 @@ export class DaemonClient {
   switchBrainConversation(conversationId: string): void {
     this.command({ op: 'brain:switch', conversationId });
   }
-  /** Choose the Keeper's engine and model. */
-  setBrainSettings(engine: KeeperEngine, model?: string): void {
+  /** Choose the Chief Mate's engine and model. */
+  setBrainSettings(engine: ChiefMateEngine, model?: string): void {
     this.command({ op: 'brain:settings', engine, model });
   }
   /** Delete a brain conversation. */

@@ -1,2 +1,2 @@
-export * from './useKeeperHud';
+export * from './useChiefMateHud';
 export * from './useBrainState';

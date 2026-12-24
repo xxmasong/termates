@@ -2,7 +2,7 @@
  * storage-paths.ts — validation for everything storage turns into a path.
  *
  * Project names become directory names (shared content, wiki) and file names
- * come from clients, agents and the Keeper, so both are checked before any
+ * come from clients, agents and the Chief Mate, so both are checked before any
  * filesystem call: no traversal, no absolute paths, no NUL bytes, no names
  * that collapse onto a parent directory.
  */

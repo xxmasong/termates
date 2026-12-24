@@ -5,7 +5,7 @@ import { Button, EmptyState, Icon, Textarea } from '@/components';
 import { useBrainActions, useBrainState } from '../hooks';
 import { BrainConversationSwitcher } from './BrainConversationSwitcher';
 import { BrainMessageRow } from './BrainMessageRow';
-import { KeeperEngineBar } from './KeeperEngineBar';
+import { ChiefMateEngineBar } from './ChiefMateEngineBar';
 
 export interface BrainPanelProps {
   children?: never;
@@ -76,7 +76,7 @@ export const BrainPanel: React.FC<BrainPanelProps> = () => {
         <div className="brain-panel__brand">
           <Icon name="logo" size={15} />
           <span>
-            <strong>The Keeper</strong>
+            <strong>The Chief Mate</strong>
             <small>{currentTitle}</small>
           </span>
         </div>
@@ -100,7 +100,7 @@ export const BrainPanel: React.FC<BrainPanelProps> = () => {
           />
         </div>
       </header>
-      <KeeperEngineBar />
+      <ChiefMateEngineBar />
 
       {showConversations ? (
         <BrainConversationSwitcher
@@ -113,10 +113,10 @@ export const BrainPanel: React.FC<BrainPanelProps> = () => {
       ) : (
         <div className="brain-panel__body" onScroll={onScroll} ref={bodyRef}>
           {loading && brainState.messages.length === 0 ? (
-            <EmptyState title="Loading Keeper" />
+            <EmptyState title="Loading Chief Mate" />
           ) : null}
           {!loading && brainState.messages.length === 0 ? (
-            <EmptyState icon={<Icon name="logo" size={24} />} title="Talk to The Keeper">
+            <EmptyState icon={<Icon name="logo" size={24} />} title="Talk to the Chief Mate">
               Ask for project status, cligent progress, or coordination help.
             </EmptyState>
           ) : null}
@@ -144,7 +144,7 @@ export const BrainPanel: React.FC<BrainPanelProps> = () => {
                 submit();
               }
             }}
-            placeholder="Ask The Keeper"
+            placeholder="Ask the Chief Mate"
             rows={2}
             value={input}
           />

@@ -1,5 +1,5 @@
 /**
- * Keeper dispatch — the org-level operations behind the Keeper's MCP.
+ * Chief Mate dispatch — the org-level operations behind the Chief Mate's MCP.
  *
  *  - `orgSnapshot`  builds the projects + agents + live-status view the brain
  *    reads through `list_projects` / `list_agents` / `get_agent_status`.
@@ -25,8 +25,8 @@ import { hookEvents } from './hook-events.js';
  *  When this fires we don't assume the agent failed — we check whether the
  *  PTY is still alive and return 'busy' vs 'crashed' accordingly. */
 const TURN_TIMEOUT_MS = 300_000; // 5 min
-/** Sender name on messages the Keeper injects into a cligent's terminal. */
-export const KEEPER_SENDER = 'The Keeper';
+/** Sender name on messages the Chief Mate injects into a cligent's terminal. */
+export const CHIEF_MATE_SENDER = 'The Chief Mate';
 
 // ─────────────────────────── Org snapshot ───────────────────────────
 
@@ -331,7 +331,7 @@ export async function askAgentDispatch(
   if (agent.cli === 'claude') {
     // Claude → PTY injection + status-engine turn detection + transcript read.
     const turnEnded = waitForTurnEnd(agent.id, TURN_TIMEOUT_MS);
-    const injected = runtime.injectMessage(agent.id, KEEPER_SENDER, message);
+    const injected = runtime.injectMessage(agent.id, CHIEF_MATE_SENDER, message);
     if (!injected) {
       return { ok: false, status: 'not-running', ...base, reply: null };
     }
@@ -339,7 +339,7 @@ export async function askAgentDispatch(
     const outcome = await turnEnded;
     if (outcome === 'timeout') {
       // Don't assume failure — check if the agent is still alive. If yes, it
-      // is BUSY (still working); the Keeper must NOT resend. If no, it
+      // is BUSY (still working); the Chief Mate must NOT resend. If no, it
       // CRASHED during the turn.
       const stillAlive = runtime.isAgentRunning(agent.id);
       if (stillAlive) {
@@ -366,7 +366,7 @@ export async function askAgentDispatch(
     await sleep(800); // let the final transcript line flush to disk
     // Match the prefix of the injected payload (pty-manager appends a reply
     // hint after the message body, but the distinguishing part is this prefix).
-    const injectedText = `[Message from ${KEEPER_SENDER}]: ${message.replace(/\r/g, '').trim()}`;
+    const injectedText = `[Message from ${CHIEF_MATE_SENDER}]: ${message.replace(/\r/g, '').trim()}`;
     const reply = readClaudeReply(expandHome(agent.cwd), since, injectedText);
     return { ok: true, status: reply ? 'replied' : 'no-reply', ...base, reply };
   }
@@ -375,7 +375,7 @@ export async function askAgentDispatch(
   // Codex previously ran on the app-server, which returned a structured reply.
   // It now runs as an interactive TUI in a PTY like the others, and there is no
   // transcript file to read a reply back from, so delivery is one-way.
-  const injected = runtime.injectMessage(agent.id, KEEPER_SENDER, message);
+  const injected = runtime.injectMessage(agent.id, CHIEF_MATE_SENDER, message);
   return {
     ok: injected,
     status: injected ? 'delivered' : 'not-running',

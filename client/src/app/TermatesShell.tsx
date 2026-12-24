@@ -30,10 +30,10 @@ import { ActivityFeed } from '@/features/activity';
 import { CreateAgentModal, DeleteAgentDialog, SidebarAgentList } from '@/features/agents';
 import {
   BrainPanel,
-  KeeperHud,
+  ChiefMateHud,
   useBrainActions,
   useBrainState,
-  type KeeperHudNotice,
+  type ChiefMateHudNotice,
 } from '@/features/brain';
 import { ContentPanel } from '@/features/content';
 import { MessagesPanel } from '@/features/messages';
@@ -354,7 +354,7 @@ export const TermatesShell: React.FC<TermatesShellProps> = () => {
     [aliveCount, openCreateAgent, startAllAgents, stopAllAgents, stoppedCount, workspace],
   );
 
-  const keeperNotices = useMemo<KeeperHudNotice[]>(
+  const chiefMateNotices = useMemo<ChiefMateHudNotice[]>(
     () =>
       vm.agents
         .filter((agent) => agent.status === 'awaiting_input')
@@ -592,7 +592,7 @@ export const TermatesShell: React.FC<TermatesShellProps> = () => {
             commandBusy={brainStatus === 'thinking'}
             commandHasReply={false}
             commandPlaceholder={
-              brainStatus === 'thinking' ? 'The Keeper is working…' : 'Ask The Keeper…'
+              brainStatus === 'thinking' ? 'The Chief Mate is working…' : 'Ask the Chief Mate…'
             }
             commandValue={quickCommand}
             layoutOptions={TERMINAL_LAYOUT_OPTIONS}
@@ -696,11 +696,11 @@ export const TermatesShell: React.FC<TermatesShellProps> = () => {
       <SettingsModal onClose={closeSettings} open={settingsOpen} />
       <PlanLimitDialog />
       <AccountModal onOpenVoiceSettings={openSettings} />
-      <Modal onClose={closeCommandPanel} open={commandPanelOpen} title="The Keeper" width={620}>
+      <Modal onClose={closeCommandPanel} open={commandPanelOpen} title="The Chief Mate" width={620}>
         <BrainPanel />
       </Modal>
-      <KeeperHud
-        awaiting={keeperNotices}
+      <ChiefMateHud
+        awaiting={chiefMateNotices}
         headerListening={speech.listening}
         idleCount={vm.agents.filter((agent) => agent.status === 'idle').length}
         onOpenFull={openCommandPanel}

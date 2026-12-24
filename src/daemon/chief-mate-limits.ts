@@ -1,7 +1,7 @@
-/** Input limits shared by the web server's frame check and the Keeper. */
+/** Input limits shared by the web server's frame check and the Chief Mate. */
 
-/** Longest user message accepted for one Keeper turn. */
-export const MAX_KEEPER_MESSAGE = 20_000;
+/** Longest user message accepted for one Chief Mate turn. */
+export const MAX_CHIEF_MATE_MESSAGE = 20_000;
 
 const MAX_MODEL_LENGTH = 100;
 

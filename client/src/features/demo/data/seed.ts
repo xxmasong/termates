@@ -340,13 +340,13 @@ export const createDemoSeed = (now: number = Date.now()): DemoSeed => {
   const brain: BrainState = {
     conversations: [
       {
-        id: 'demo-keeper-1',
+        id: 'demo-chief-mate-1',
         messageCount: 2,
         title: 'Checkout status',
         updatedAt: ago(now, 25),
       },
     ],
-    currentId: 'demo-keeper-1',
+    currentId: 'demo-chief-mate-1',
     engine: 'claude',
     engines: [
       { available: true, id: 'claude', label: 'Claude' },
@@ -355,13 +355,13 @@ export const createDemoSeed = (now: number = Date.now()): DemoSeed => {
     ],
     messages: [
       {
-        id: 'demo-keeper-m1',
+        id: 'demo-chief-mate-m1',
         role: 'user',
         text: 'Where are we on checkout v2?',
         ts: ago(now, 26),
       },
       {
-        id: 'demo-keeper-m2',
+        id: 'demo-chief-mate-m2',
         role: 'assistant',
         text: 'The payments endpoint is merged and reviewed. claude-dev has the payment step working behind the flag and is moving on to error states. Nothing is blocked.',
         ts: ago(now, 25),

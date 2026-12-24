@@ -22,7 +22,7 @@ export const LandingFooter: React.FC<LandingFooterProps> = () => (
         <h3>Product</h3>
         <div className="landing-footer__links">
           <a href="#features">Features</a>
-          <a href="#keeper">The Keeper</a>
+          <a href="#chief-mate">The Chief Mate</a>
           <a href="#compare">Compare</a>
           <a href="#pricing">Pricing</a>
         </div>

@@ -5,7 +5,7 @@
  * environment, plus TERMATES_LIMITS_FILE: a root-owned JSON file outside HOME
  * (agents can read it, never write it) that is re-read on every create, so a
  * plan change applies without restarting the workspace. Both the
- * REST routes and the Keeper's MCP tools end in storage.create*, so storage
+ * REST routes and the Chief Mate's MCP tools end in storage.create*, so storage
  * calls these guards and every create path is covered.
  */
 

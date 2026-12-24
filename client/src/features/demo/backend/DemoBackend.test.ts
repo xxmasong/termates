@@ -301,7 +301,7 @@ describe('demo backend', () => {
       );
     });
 
-    it('The Keeper answers with the team status', async () => {
+    it('The Chief Mate answers with the team status', async () => {
       const socket = backend.openSocket();
       const frames: WSServerMessage[] = [];
       socket.addEventListener('message', (event) =>

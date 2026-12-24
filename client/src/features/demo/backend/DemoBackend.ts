@@ -50,8 +50,8 @@ const CLI_LABELS: Record<Agent['cli'], string> = {
 
 /** A boot finishes this long after start, then the agent waits for work. */
 const BOOT_SETTLE_MS = 1_500;
-const KEEPER_TOOL_MS = 900;
-const KEEPER_ANSWER_MS = 1_600;
+const CHIEF_MATE_TOOL_MS = 900;
+const CHIEF_MATE_ANSWER_MS = 1_600;
 const BROADCAST_STAGGER_MS = 1_300;
 const USER_NAME = 'You';
 
@@ -83,7 +83,7 @@ export interface DemoBackendOptions {
 
 /**
  * The whole Termates server, in memory: projects, cligents, shared files,
- * wiki, messages, activity and The Keeper, plus a scripted session that keeps
+ * wiki, messages, activity and The Chief Mate, plus a scripted session that keeps
  * the terminals busy. It implements the transport seam, so the real UI runs on
  * it unchanged and nothing ever leaves the browser.
  */
@@ -460,12 +460,12 @@ export class DemoBackend implements Transport {
     this.publish('LiveOrgChanged', { orgChanged: true });
   }
 
-  // --- The Keeper ----------------------------------------------------------
+  // --- The Chief Mate ----------------------------------------------------------
 
-  private keeperMessage(role: BrainMessage['role'], text: string, tool?: string): void {
+  private chiefMateMessage(role: BrainMessage['role'], text: string, tool?: string): void {
     const brain = this.state.brain;
     const message: BrainMessage = {
-      id: this.nextId('demo-keeper'),
+      id: this.nextId('demo-chief-mate'),
       role,
       text,
       tool,
@@ -483,16 +483,16 @@ export class DemoBackend implements Transport {
     });
   }
 
-  private keeperStatus(status: BrainState['status']): void {
+  private chiefMateStatus(status: BrainState['status']): void {
     this.state.brain.status = status;
     this.emit({ payload: { kind: 'status', status }, type: 'brain:event' });
   }
 
-  private keeperState(): void {
+  private chiefMateState(): void {
     this.emit({ payload: { kind: 'state', state: this.state.brain }, type: 'brain:event' });
   }
 
-  private keeperAnswer(): string {
+  private chiefMateAnswer(): string {
     const project = this.state.projects[0];
     const team = project ? this.agentsOf(project.id) : [];
     const rows = team.map(
@@ -514,7 +514,7 @@ export class DemoBackend implements Transport {
     ].join('\n');
   }
 
-  private askKeeper(text: string): void {
+  private askChiefMate(text: string): void {
     const brain = this.state.brain;
     if (brain.conversations.every((conversation) => conversation.id !== brain.currentId)) {
       brain.conversations = [
@@ -527,15 +527,15 @@ export class DemoBackend implements Transport {
         ...brain.conversations,
       ];
     }
-    this.keeperMessage('user', text);
-    this.keeperStatus('thinking');
-    this.later(KEEPER_TOOL_MS, () => {
+    this.chiefMateMessage('user', text);
+    this.chiefMateStatus('thinking');
+    this.later(CHIEF_MATE_TOOL_MS, () => {
       const count = this.state.projects[0] ? this.agentsOf(this.state.projects[0].id).length : 0;
-      this.keeperMessage('tool', `list_agents → ${count} cligents`, 'list_agents');
+      this.chiefMateMessage('tool', `list_agents → ${count} cligents`, 'list_agents');
     });
-    this.later(KEEPER_ANSWER_MS, () => {
-      this.keeperMessage('assistant', this.keeperAnswer());
-      this.keeperStatus('idle');
+    this.later(CHIEF_MATE_ANSWER_MS, () => {
+      this.chiefMateMessage('assistant', this.chiefMateAnswer());
+      this.chiefMateStatus('idle');
     });
   }
 
@@ -564,26 +564,26 @@ export class DemoBackend implements Transport {
         this.readOnlyInput(message.agentId);
         return;
       case 'brain:send':
-        this.askKeeper(message.message);
+        this.askChiefMate(message.message);
         return;
       case 'brain:new': {
         const brain = this.state.brain;
-        brain.currentId = this.nextId('demo-keeper-conversation');
+        brain.currentId = this.nextId('demo-chief-mate-conversation');
         brain.messages = [];
-        this.keeperState();
+        this.chiefMateState();
         return;
       }
       case 'brain:switch':
       case 'brain:delete':
-        this.keeperState();
+        this.chiefMateState();
         return;
       case 'brain:abort':
-        this.keeperStatus('idle');
+        this.chiefMateStatus('idle');
         return;
       case 'brain:settings':
         this.state.brain.engine = message.engine;
         this.state.brain.model = message.model ?? this.state.brain.model;
-        this.keeperState();
+        this.chiefMateState();
         return;
       case 'login:start':
         socket.deliver({ data: readOnlyNotice(this.signupUrl), type: 'login:output' });
