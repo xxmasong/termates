@@ -367,6 +367,15 @@ export class CloudDb {
   }
 
   /** Attach a Firebase uid to a user created locally (termates-admin create-admin). */
+  /** The account for an email, preferring an active one, then the newest. */
+  userByEmail(email: string): UserRow | undefined {
+    return this.raw
+      .prepare(
+        "SELECT * FROM users WHERE lower(email) = ? ORDER BY (status = 'active') DESC, id DESC LIMIT 1",
+      )
+      .get(email.trim().toLowerCase()) as UserRow | undefined;
+  }
+
   setFirebaseUid(userId: number, uid: string): void {
     this.raw.prepare('UPDATE users SET firebase_uid = ? WHERE id = ?').run(uid, userId);
   }

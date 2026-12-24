@@ -99,7 +99,7 @@ describe('Accounts.signIn', () => {
       'OK',
     );
     assert.equal(
-      code(() => accounts.signIn(claims({ sub: 'uid-2' }), { inviteCode: invite })),
+      code(() => accounts.signIn(claims({ sub: 'uid-2', email: 'second@example.com' }), { inviteCode: invite })),
       'INVALID_INVITE',
     );
     assert.equal(db.listUsers().length, 1);
@@ -114,7 +114,7 @@ describe('Accounts.signIn', () => {
   });
 
   it('links the first verified admin to the root workspace, later admins get their own', () => {
-    const { accounts } = setup({ SIGNUP_MODE: 'invite' });
+    const { accounts } = setup({ SIGNUP_MODE: 'invite', ADMIN_EMAILS: 'boss@example.com,boss2@example.com' });
     const boss = accounts.signIn(claims({ sub: 'boss', email: 'Boss@Example.com' }), {});
     assert.equal(boss.user.role, 'admin');
     assert.equal(boss.user.plan, 'pro-plus');
@@ -124,7 +124,7 @@ describe('Accounts.signIn', () => {
     const second = accounts.signIn(
       claims({
         sub: 'boss-github',
-        email: 'boss@example.com',
+        email: 'boss2@example.com',
         firebase: { sign_in_provider: 'github.com' },
       }),
       {},
@@ -199,5 +199,40 @@ describe('local admin bootstrap', () => {
       {},
     );
     assert.notEqual(result.user.id, local.id);
+  });
+});
+
+describe('Accounts.signIn re-link by email', () => {
+  it('keeps the account and workspace when a verified email signs in with a new uid', () => {
+    const { accounts } = setup();
+    const first = accounts.signIn(claims(), {});
+    const again = accounts.signIn(claims({ sub: 'uid-new', firebase: { sign_in_provider: 'google.com' } }), {});
+    assert.equal(again.created, false);
+    assert.equal(again.user.id, first.user.id);
+    assert.equal(again.user.firebase_uid, 'uid-new');
+    assert.equal(again.workspace.id, first.workspace.id);
+  });
+
+  it('never re-links an unverified email', () => {
+    const { accounts } = setup();
+    accounts.signIn(claims(), {});
+    assert.equal(
+      code(() => accounts.signIn(claims({ sub: 'uid-x', email_verified: false, firebase: { sign_in_provider: 'github.com' } }), {})),
+      'OK',
+    );
+    const other = accounts.signIn(claims({ sub: 'uid-y', email_verified: false, firebase: { sign_in_provider: 'github.com' } }), {});
+    assert.notEqual(other.user.firebase_uid, 'uid-1');
+  });
+
+  it('keeps a suspended account blocked after re-linking', () => {
+    const { db, accounts } = setup();
+    const first = accounts.signIn(claims(), {});
+    db.raw.prepare("UPDATE users SET status = 'suspended' WHERE id = ?").run(first.user.id);
+    assert.equal(code(() => accounts.signIn(claims({ sub: 'uid-new' }), {})), 'ACCOUNT_SUSPENDED');
+  });
+
+  it('still applies sign-up rules to a brand-new email', () => {
+    const { accounts } = setup({ SIGNUP_MODE: 'invite' });
+    assert.equal(code(() => accounts.signIn(claims({ sub: 'n', email: 'new@example.com' }), {})), 'SIGNUPS_CLOSED');
   });
 });

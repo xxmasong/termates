@@ -95,7 +95,10 @@ export class Accounts {
     };
 
     return this.db.tx(() => {
-      let user = this.db.userByFirebaseUid(claims.sub) ?? this.adoptLocalAdmin(claims, admin);
+      let user =
+        this.db.userByFirebaseUid(claims.sub) ??
+        this.adoptLocalAdmin(claims, admin) ??
+        this.relinkByEmail(claims);
       let created = false;
 
       if (user) {
@@ -170,6 +173,20 @@ export class Accounts {
     this.db.setFirebaseUid(local.id, claims.sub);
     this.db.audit(local.id, 'user.adopted_firebase', { provider: claims.firebase?.sign_in_provider });
     return this.db.userById(local.id);
+  }
+
+  /**
+   * A known user signing in through a new identity (a new Firebase project, or
+   * a second provider) keeps their account and workspace when the email is
+   * verified. Unverified emails never re-link.
+   */
+  private relinkByEmail(claims: FirebaseClaims): UserRow | undefined {
+    if (!claims.email || claims.email_verified !== true) return undefined;
+    const existing = this.db.userByEmail(claims.email);
+    if (!existing || existing.firebase_uid.startsWith(LOCAL_UID_PREFIX)) return undefined;
+    this.db.setFirebaseUid(existing.id, claims.sub);
+    this.db.audit(existing.id, 'user.relinked', { provider: claims.firebase?.sign_in_provider });
+    return this.db.userById(existing.id);
   }
 
   /** Invite mode needs a valid, unused invite; open mode uses one if given. */
