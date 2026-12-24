@@ -19,6 +19,19 @@ import {
   ListToolsRequestSchema,
 } from '@modelcontextprotocol/sdk/types.js';
 
+import {
+  LIMITS,
+  ToolInputError,
+  errorResult,
+  fetchWithTimeout,
+  textResult,
+  toListing,
+  validateArgs,
+  type FieldSpec,
+  type ToolSpec,
+} from './mcp-tools.js';
+import { AGENT_CLIS } from './types.js';
+
 interface Args {
   daemonUrl: string;
 }
@@ -30,7 +43,7 @@ function parseArgs(): Args {
     return idx >= 0 && idx + 1 < argv.length ? argv[idx + 1] : undefined;
   };
   return {
-    daemonUrl: getArg('daemon') || process.env.TERMATES_DAEMON_HTTP || 'http://127.0.0.1:3210',
+    daemonUrl: (getArg('daemon') || process.env.TERMATES_DAEMON_HTTP || 'http://127.0.0.1:3210').replace(/\/+$/, ''),
   };
 }
 
@@ -129,20 +142,7 @@ interface CreateAgentBody {
   error?: string;
 }
 
-/** Plain fetch with an upper-bound timeout so a dead daemon never hangs us. */
-async function daemonFetch(
-  url: string,
-  init: RequestInit | undefined,
-  timeoutMs: number,
-): Promise<Response> {
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
-  try {
-    return await fetch(url, { ...init, signal: ctrl.signal });
-  } finally {
-    clearTimeout(timer);
-  }
-}
+const daemonFetch = fetchWithTimeout;
 
 async function getSnapshot(args: Args): Promise<Snapshot> {
   const res = await daemonFetch(`${args.daemonUrl}/org/snapshot`, undefined, 8000);
@@ -170,12 +170,167 @@ function findAgent(project: SnapshotProject, ref: string): SnapshotAgent | undef
   );
 }
 
-function text(t: string) {
-  return { content: [{ type: 'text' as const, text: t }] };
-}
-function err(t: string) {
-  return { content: [{ type: 'text' as const, text: t }], isError: true };
-}
+const text = textResult;
+const err = errorResult;
+
+const PROJECT_FIELD: FieldSpec = { description: 'Project name or id.', required: true, maxLength: LIMITS.name };
+const AGENT_FIELD: FieldSpec = { description: 'Agent name, role, or id.', required: true, maxLength: LIMITS.name };
+
+const CHIEF_MATE_TOOLS: ToolSpec[] = [
+  {
+    name: 'list_projects',
+    description:
+      'List every project in the workspace with its agents and their live status. ' +
+      'Call this first when you need an overview of the teams you can command.',
+    fields: {},
+  },
+  {
+    name: 'list_agents',
+    description:
+      'List the agents of one project in detail — name, role, CLI, and live ' +
+      'status (running / awaiting_input / idle / stopped).',
+    fields: { project: PROJECT_FIELD },
+  },
+  {
+    name: 'get_agent_status',
+    description: 'Get the live status of a single agent in a project.',
+    fields: { project: PROJECT_FIELD, agent: AGENT_FIELD },
+  },
+  {
+    name: 'get_project_overview',
+    description:
+      "Read a project's wiki overview — a quick summary of what the project " +
+      'is and its current state. Use this to understand a project before ' +
+      'digging into its agents.',
+    fields: { project: PROJECT_FIELD },
+  },
+  {
+    name: 'read_wiki',
+    description:
+      "Read a project's wiki (its knowledge base). Omit `page` to list the " +
+      "available pages; pass a `page` filename to read that page's content.",
+    fields: {
+      project: PROJECT_FIELD,
+      page: {
+        description: 'Wiki page filename (e.g. "architecture.md"). Omit to list pages.',
+        maxLength: LIMITS.file,
+      },
+    },
+  },
+  {
+    name: 'read_shared',
+    description:
+      "Read a project's shared content files — the docs and notes agents " +
+      'and the user exchange. Omit `file` to list files; pass a `file` to read it.',
+    fields: {
+      project: PROJECT_FIELD,
+      file: {
+        description: 'Shared file path (e.g. "api-spec.md"). Omit to list files.',
+        maxLength: LIMITS.path,
+      },
+    },
+  },
+  {
+    name: 'create_project',
+    description:
+      'Create a new project (team). Needs a name and a working directory ' +
+      '(the project root — created automatically if it does not exist). ' +
+      'Use this when the user asks to set up a new team or project.',
+    fields: {
+      name: { description: 'Project name, e.g. "MedVault".', required: true, maxLength: LIMITS.name },
+      cwd: {
+        description: 'Project root directory (absolute path). Created if missing.',
+        required: true,
+        maxLength: LIMITS.path,
+        absolutePath: true,
+      },
+      description: {
+        description: 'Optional short description of the project.',
+        maxLength: LIMITS.description,
+      },
+    },
+  },
+  {
+    name: 'create_agent',
+    description:
+      'Add an agent to a project. The agent is created stopped — call ' +
+      'start_agent afterwards to bring it online. Use this when the user ' +
+      'asks to add a team member or agent.',
+    fields: {
+      project: PROJECT_FIELD,
+      name: { description: 'Agent name, e.g. "Backend".', required: true, maxLength: LIMITS.name },
+      cli: {
+        description: 'Which CLI runs this agent: claude, codex, or gemini.',
+        required: true,
+        maxLength: 16,
+        enum: AGENT_CLIS,
+      },
+      role: { description: 'Optional role label, e.g. "API & database".', maxLength: LIMITS.name },
+      cwd: {
+        description: 'Optional working directory (absolute path); defaults to the project root.',
+        maxLength: LIMITS.path,
+        absolutePath: true,
+      },
+    },
+  },
+  {
+    name: 'start_agent',
+    description:
+      'Start a stopped agent so it can be reached. Call this before ' +
+      'ask_agent when the target agent is not running. Starting a Claude ' +
+      'agent resumes its previous session, so it keeps the context of what ' +
+      'it was working on. Booting takes roughly 15-40 seconds; this tool ' +
+      'waits until the agent is ready before returning.',
+    fields: { project: PROJECT_FIELD, agent: AGENT_FIELD },
+  },
+  {
+    name: 'stop_agent',
+    description:
+      'Stop a running agent. Use this to shut agents down — for example to ' +
+      'clean up agents you started only to check on them. Stopping is safe: ' +
+      'a Claude or Codex agent keeps its session and can be brought back ' +
+      'later with start_agent.',
+    fields: { project: PROJECT_FIELD, agent: AGENT_FIELD },
+  },
+  {
+    name: 'ask_agent',
+    description:
+      'Send a question or instruction to one agent and wait for its reply. ' +
+      "This injects your message into the agent's live session as if the user " +
+      'typed it, then returns what the agent answered. Use this to collect ' +
+      'progress, ask an agent to inspect something, or relay an instruction. ' +
+      'The agent must be running. Replies are captured for Claude agents; for ' +
+      'other CLIs the message is delivered but the reply is not yet captured.',
+    fields: {
+      project: PROJECT_FIELD,
+      agent: AGENT_FIELD,
+      message: {
+        description: 'What to ask or tell the agent. Be clear and specific.',
+        required: true,
+        maxLength: LIMITS.message,
+      },
+    },
+  },
+  {
+    name: 'broadcast',
+    description:
+      'Ask every running agent the same question at once and collect all ' +
+      'their replies. Optionally scope to one project. Stopped agents are ' +
+      'skipped (not started). Use this for workspace-wide status checks like ' +
+      '"what is everyone working on right now".',
+    fields: {
+      message: {
+        description: 'The question or instruction to send to every running agent.',
+        required: true,
+        maxLength: LIMITS.message,
+      },
+      project: {
+        description: 'Optional — limit the broadcast to one project (name or id).',
+        maxLength: LIMITS.name,
+      },
+    },
+  },
+];
 
 async function main() {
   const args = parseArgs();
@@ -186,224 +341,21 @@ async function main() {
   );
 
   server.setRequestHandler(ListToolsRequestSchema, async () => ({
-    tools: [
-      {
-        name: 'list_projects',
-        description:
-          'List every project in the workspace with its agents and their live status. ' +
-          'Call this first when you need an overview of the teams you can command.',
-        inputSchema: { type: 'object', properties: {} },
-      },
-      {
-        name: 'list_agents',
-        description:
-          'List the agents of one project in detail — name, role, CLI, and live ' +
-          'status (running / awaiting_input / idle / stopped).',
-        inputSchema: {
-          type: 'object',
-          properties: {
-            project: {
-              type: 'string',
-              description: 'Project name or id.',
-            },
-          },
-          required: ['project'],
-        },
-      },
-      {
-        name: 'get_agent_status',
-        description: 'Get the live status of a single agent in a project.',
-        inputSchema: {
-          type: 'object',
-          properties: {
-            project: { type: 'string', description: 'Project name or id.' },
-            agent: { type: 'string', description: 'Agent name, role, or id.' },
-          },
-          required: ['project', 'agent'],
-        },
-      },
-      {
-        name: 'get_project_overview',
-        description:
-          'Read a project\'s wiki overview — a quick summary of what the project ' +
-          'is and its current state. Use this to understand a project before ' +
-          'digging into its agents.',
-        inputSchema: {
-          type: 'object',
-          properties: {
-            project: { type: 'string', description: 'Project name or id.' },
-          },
-          required: ['project'],
-        },
-      },
-      {
-        name: 'read_wiki',
-        description:
-          'Read a project\'s wiki (its knowledge base). Omit `page` to list the ' +
-          'available pages; pass a `page` filename to read that page\'s content.',
-        inputSchema: {
-          type: 'object',
-          properties: {
-            project: { type: 'string', description: 'Project name or id.' },
-            page: {
-              type: 'string',
-              description: 'Wiki page filename (e.g. "architecture.md"). Omit to list pages.',
-            },
-          },
-          required: ['project'],
-        },
-      },
-      {
-        name: 'read_shared',
-        description:
-          'Read a project\'s shared content files — the docs and notes agents ' +
-          'and the user exchange. Omit `file` to list files; pass a `file` to read it.',
-        inputSchema: {
-          type: 'object',
-          properties: {
-            project: { type: 'string', description: 'Project name or id.' },
-            file: {
-              type: 'string',
-              description: 'Shared file path (e.g. "api-spec.md"). Omit to list files.',
-            },
-          },
-          required: ['project'],
-        },
-      },
-      {
-        name: 'create_project',
-        description:
-          'Create a new project (team). Needs a name and a working directory ' +
-          '(the project root — created automatically if it does not exist). ' +
-          'Use this when the user asks to set up a new team or project.',
-        inputSchema: {
-          type: 'object',
-          properties: {
-            name: { type: 'string', description: 'Project name, e.g. "MedVault".' },
-            cwd: {
-              type: 'string',
-              description: 'Project root directory (absolute path). Created if missing.',
-            },
-            description: {
-              type: 'string',
-              description: 'Optional short description of the project.',
-            },
-          },
-          required: ['name', 'cwd'],
-        },
-      },
-      {
-        name: 'create_agent',
-        description:
-          'Add an agent to a project. The agent is created stopped — call ' +
-          'start_agent afterwards to bring it online. Use this when the user ' +
-          'asks to add a team member or agent.',
-        inputSchema: {
-          type: 'object',
-          properties: {
-            project: { type: 'string', description: 'Project name or id.' },
-            name: { type: 'string', description: 'Agent name, e.g. "Backend".' },
-            cli: {
-              type: 'string',
-              description: 'Which CLI runs this agent: claude, codex, or gemini.',
-            },
-            role: {
-              type: 'string',
-              description: 'Optional role label, e.g. "API & database".',
-            },
-            cwd: {
-              type: 'string',
-              description: 'Optional working directory; defaults to the project root.',
-            },
-          },
-          required: ['project', 'name', 'cli'],
-        },
-      },
-      {
-        name: 'start_agent',
-        description:
-          'Start a stopped agent so it can be reached. Call this before ' +
-          'ask_agent when the target agent is not running. Starting a Claude ' +
-          'agent resumes its previous session, so it keeps the context of what ' +
-          'it was working on. Booting takes roughly 15-40 seconds; this tool ' +
-          'waits until the agent is ready before returning.',
-        inputSchema: {
-          type: 'object',
-          properties: {
-            project: { type: 'string', description: 'Project name or id.' },
-            agent: { type: 'string', description: 'Agent name, role, or id.' },
-          },
-          required: ['project', 'agent'],
-        },
-      },
-      {
-        name: 'stop_agent',
-        description:
-          'Stop a running agent. Use this to shut agents down — for example to ' +
-          'clean up agents you started only to check on them. Stopping is safe: ' +
-          'a Claude or Codex agent keeps its session and can be brought back ' +
-          'later with start_agent.',
-        inputSchema: {
-          type: 'object',
-          properties: {
-            project: { type: 'string', description: 'Project name or id.' },
-            agent: { type: 'string', description: 'Agent name, role, or id.' },
-          },
-          required: ['project', 'agent'],
-        },
-      },
-      {
-        name: 'ask_agent',
-        description:
-          'Send a question or instruction to one agent and wait for its reply. ' +
-          'This injects your message into the agent\'s live session as if the user ' +
-          'typed it, then returns what the agent answered. Use this to collect ' +
-          'progress, ask an agent to inspect something, or relay an instruction. ' +
-          'The agent must be running. Replies are captured for Claude agents; for ' +
-          'other CLIs the message is delivered but the reply is not yet captured.',
-        inputSchema: {
-          type: 'object',
-          properties: {
-            project: { type: 'string', description: 'Project name or id.' },
-            agent: { type: 'string', description: 'Agent name, role, or id.' },
-            message: {
-              type: 'string',
-              description: 'What to ask or tell the agent. Be clear and specific.',
-            },
-          },
-          required: ['project', 'agent', 'message'],
-        },
-      },
-      {
-        name: 'broadcast',
-        description:
-          'Ask every running agent the same question at once and collect all ' +
-          'their replies. Optionally scope to one project. Stopped agents are ' +
-          'skipped (not started). Use this for workspace-wide status checks like ' +
-          '"what is everyone working on right now".',
-        inputSchema: {
-          type: 'object',
-          properties: {
-            message: {
-              type: 'string',
-              description: 'The question or instruction to send to every running agent.',
-            },
-            project: {
-              type: 'string',
-              description: 'Optional — limit the broadcast to one project (name or id).',
-            },
-          },
-          required: ['message'],
-        },
-      },
-    ],
+    tools: CHIEF_MATE_TOOLS.map(toListing),
   }));
 
   server.setRequestHandler(CallToolRequestSchema, async (req) => {
     const { name, arguments: toolArgs } = req.params;
-    const a = (toolArgs || {}) as Record<string, unknown>;
+    const spec = CHIEF_MATE_TOOLS.find((tool) => tool.name === name);
+    if (!spec) {
+      return err(
+        `Unknown tool: ${name}. This server has: ${CHIEF_MATE_TOOLS.map((tool) => tool.name).join(', ')}.`,
+      );
+    }
 
     try {
+      // Validated and trimmed; omitted optional fields are absent.
+      const a: Record<string, string> = validateArgs(spec, toolArgs);
       if (name === 'list_projects') {
         const snap = await getSnapshot(args);
         if (snap.projects.length === 0) {
@@ -733,6 +685,7 @@ async function main() {
 
       return err(`Unknown tool: ${name}`);
     } catch (e) {
+      if (e instanceof ToolInputError) return err(e.message);
       const msg = e instanceof Error ? e.message : String(e);
       return err(`Tool call failed: ${msg}`);
     }

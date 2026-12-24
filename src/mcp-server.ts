@@ -20,12 +20,26 @@ import {
   ListToolsRequestSchema,
 } from '@modelcontextprotocol/sdk/types.js';
 
+import {
+  LIMITS,
+  ToolInputError,
+  errorResult,
+  fetchWithTimeout,
+  textResult,
+  toListing,
+  validateArgs,
+  type ToolSpec,
+} from './mcp-tools.js';
+
 interface Args {
   hubUrl: string;
   projectId: string;
   agentId: string;
   agentName: string;
 }
+
+/** Hub calls are local HTTP; anything slower than this means the hub is down. */
+const HUB_TIMEOUT_MS = 10_000;
 
 function parseArgs(): Args {
   const argv = process.argv.slice(2);
@@ -34,32 +48,61 @@ function parseArgs(): Args {
     return idx >= 0 && idx + 1 < argv.length ? argv[idx + 1] : undefined;
   };
   return {
-    hubUrl: getArg('hub') || process.env.TERMATES_HUB_URL || 'http://127.0.0.1:3200',
+    hubUrl: (getArg('hub') || process.env.TERMATES_HUB_URL || 'http://127.0.0.1:3200').replace(/\/+$/, ''),
     projectId: getArg('project') || process.env.TERMATES_PROJECT_ID || '',
     agentId: getArg('agent') || process.env.TERMATES_AGENT_ID || '',
     agentName: getArg('name') || process.env.TERMATES_AGENT_NAME || 'unknown',
   };
 }
 
-async function hubFetch(args: Args, path: string, init?: RequestInit): Promise<Response> {
-  const url = `${args.hubUrl}${path}`;
-  return fetch(url, {
-    headers: { 'Content-Type': 'application/json' },
-    ...init,
-  });
-}
+const AGENT_TOOLS: ToolSpec[] = [
+  {
+    name: 'message_agent',
+    description:
+      'Send a message to another agent (teammate) in this project. ' +
+      'Use this to notify, tell, or communicate with another agent, AND to reply ' +
+      'to incoming messages. When you receive a "[Message from <name>]:" prompt, ' +
+      'you MUST call this tool with target=<name> and your response as the message — ' +
+      'that is the only way your reply reaches them. ' +
+      'Call list_teammates first if you are unsure who is available.',
+    fields: {
+      target: {
+        description: 'The name of the target agent (case-insensitive). Must be another agent in the same project.',
+        required: true,
+        maxLength: LIMITS.name,
+      },
+      message: {
+        description: 'The message content to send. Be clear and actionable. Mention file paths if referring to shared content.',
+        required: true,
+        maxLength: LIMITS.message,
+      },
+    },
+  },
+  {
+    name: 'list_teammates',
+    description:
+      'List all other agents in this project that you can send messages to. ' +
+      "Returns each teammate's name, role, CLI, and running status. " +
+      'Useful when the user mentions a teammate by role (e.g. "the backend") rather than name.',
+    fields: {},
+  },
+];
+
+/** IDs go into URL paths, so only accept the characters Termates generates. */
+const SAFE_ID = /^[A-Za-z0-9_-]{1,128}$/;
 
 async function main() {
   const args = parseArgs();
+  const identityOk = SAFE_ID.test(args.projectId) && SAFE_ID.test(args.agentId);
 
-  if (!args.projectId || !args.agentId) {
-    console.error('[termates-mcp] Missing --project or --agent arg. MCP will start but tools may fail.');
+  if (!identityOk) {
+    console.error('[termates-mcp] Missing or invalid --project / --agent. Tools will return an error.');
   }
 
   const server = new Server(
     {
       name: 'termates',
-      version: '0.1.0',
+      version: '0.2.0',
     },
     {
       capabilities: {
@@ -69,106 +112,79 @@ async function main() {
   );
 
   server.setRequestHandler(ListToolsRequestSchema, async () => ({
-    tools: [
-      {
-        name: 'message_agent',
-        description:
-          'Send a message to another agent (teammate) in this project. ' +
-          'Use this to notify, tell, or communicate with another agent, AND to reply ' +
-          'to incoming messages. When you receive a "[Message from <name>]:" prompt, ' +
-          'you MUST call this tool with target=<name> and your response as the message — ' +
-          'that is the only way your reply reaches them. ' +
-          'Call list_teammates first if you are unsure who is available.',
-        inputSchema: {
-          type: 'object',
-          properties: {
-            target: {
-              type: 'string',
-              description: 'The name of the target agent (case-insensitive). Must be another agent in the same project.',
-            },
-            message: {
-              type: 'string',
-              description: 'The message content to send. Be clear and actionable. Mention file paths if referring to shared content.',
-            },
-          },
-          required: ['target', 'message'],
-        },
-      },
-      {
-        name: 'list_teammates',
-        description:
-          'List all other agents in this project that you can send messages to. ' +
-          'Returns each teammate\'s name, role, CLI, and running status. ' +
-          'Useful when the user mentions a teammate by role (e.g. "the backend") rather than name.',
-        inputSchema: {
-          type: 'object',
-          properties: {},
-        },
-      },
-    ],
+    tools: AGENT_TOOLS.map(toListing),
   }));
+
+  const hubJson = async (path: string, init?: RequestInit) => {
+    const res = await fetchWithTimeout(
+      `${args.hubUrl}${path}`,
+      { headers: { 'Content-Type': 'application/json' }, ...init },
+      HUB_TIMEOUT_MS,
+    );
+    const body = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+    return { res, body };
+  };
 
   server.setRequestHandler(CallToolRequestSchema, async (req) => {
     const { name, arguments: toolArgs } = req.params;
+    const spec = AGENT_TOOLS.find((tool) => tool.name === name);
+    if (!spec) {
+      return errorResult(
+        `Unknown tool: ${name}. This server has: ${AGENT_TOOLS.map((tool) => tool.name).join(', ')}.`,
+      );
+    }
 
     try {
-      if (name === 'message_agent') {
-        const target = String((toolArgs as Record<string, unknown>)?.target || '').trim();
-        const message = String((toolArgs as Record<string, unknown>)?.message || '').trim();
-        if (!target || !message) {
-          return { content: [{ type: 'text', text: 'Error: target and message are required.' }], isError: true };
-        }
+      const input = validateArgs(spec, toolArgs);
+      if (!identityOk) {
+        return errorResult(
+          'This termates MCP server was started without a valid --project and --agent, ' +
+            'so it cannot tell who you are. Restart this cligent from Termates.',
+        );
+      }
 
-        const res = await hubFetch(args, `/api/projects/${args.projectId}/messages`, {
+      if (name === 'message_agent') {
+        const { res, body } = await hubJson(`/api/projects/${args.projectId}/messages`, {
           method: 'POST',
           body: JSON.stringify({
             fromAgentId: args.agentId,
             fromAgentName: args.agentName,
-            target,
-            message,
+            target: input.target,
+            message: input.message,
           }),
         });
-        const body = await res.json().catch(() => ({}));
         if (!res.ok) {
-          const errMsg = (body as { error?: string }).error || `HTTP ${res.status}`;
-          return { content: [{ type: 'text', text: `Failed to send: ${errMsg}` }], isError: true };
+          const errMsg = (body.error as string | undefined) || `HTTP ${res.status}`;
+          return errorResult(`Failed to send: ${errMsg}`);
         }
-        const delivered = (body as { delivered?: boolean; toAgentName?: string }).delivered;
-        const to = (body as { toAgentName?: string }).toAgentName || target;
-        return {
-          content: [
-            {
-              type: 'text',
-              text: delivered
-                ? `Message delivered to ${to}.`
-                : `NOT delivered: ${to} is not running, and Termates does not queue messages. Tell the user.`,
-            },
-          ],
-        };
+        const delivered = body.delivered === true;
+        const to = (body.toAgentName as string | undefined) || input.target;
+        return textResult(
+          delivered
+            ? `Message delivered to ${to}.`
+            : `NOT delivered: ${to} is not running, and Termates does not queue messages. Tell the user.`,
+        );
       }
 
-      if (name === 'list_teammates') {
-        const res = await hubFetch(args, `/api/projects/${args.projectId}/agents/${args.agentId}/teammates`);
-        const body = await res.json().catch(() => ({}));
-        if (!res.ok) {
-          const errMsg = (body as { error?: string }).error || `HTTP ${res.status}`;
-          return { content: [{ type: 'text', text: `Failed to list teammates: ${errMsg}` }], isError: true };
-        }
-        const teammates = (body as { teammates?: Array<{ name: string; role?: string; cli: string; status: string }> }).teammates || [];
-        if (teammates.length === 0) {
-          return { content: [{ type: 'text', text: 'No teammates in this project.' }] };
-        }
-        const lines = teammates.map(t => {
-          const role = t.role ? ` — ${t.role}` : '';
-          return `- ${t.name} (${t.cli}, ${t.status})${role}`;
-        });
-        return { content: [{ type: 'text', text: 'Teammates:\n' + lines.join('\n') }] };
+      // list_teammates
+      const { res, body } = await hubJson(`/api/projects/${args.projectId}/agents/${args.agentId}/teammates`);
+      if (!res.ok) {
+        const errMsg = (body.error as string | undefined) || `HTTP ${res.status}`;
+        return errorResult(`Failed to list teammates: ${errMsg}`);
       }
-
-      return { content: [{ type: 'text', text: `Unknown tool: ${name}` }], isError: true };
+      const teammates = (body.teammates as Array<{ name: string; role?: string; cli: string; status: string }> | undefined) || [];
+      if (teammates.length === 0) {
+        return textResult('No teammates in this project.');
+      }
+      const lines = teammates.map(t => {
+        const role = t.role ? ` — ${t.role}` : '';
+        return `- ${t.name} (${t.cli}, ${t.status})${role}`;
+      });
+      return textResult('Teammates:\n' + lines.join('\n'));
     } catch (err) {
+      if (err instanceof ToolInputError) return errorResult(err.message);
       const msg = err instanceof Error ? err.message : String(err);
-      return { content: [{ type: 'text', text: `Tool call failed: ${msg}` }], isError: true };
+      return errorResult(`Tool call failed: ${msg}`);
     }
   });
 
