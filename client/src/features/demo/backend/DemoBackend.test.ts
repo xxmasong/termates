@@ -379,3 +379,87 @@ describe('demo mode network boundary', () => {
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 });
+
+describe('demo MCP traces', () => {
+  let backend: DemoBackend;
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    backend = new DemoBackend({ signupUrl: 'https://example.test/signup' });
+  });
+
+  afterEach(() => {
+    backend.stop();
+    vi.useRealTimers();
+  });
+
+  it('starts with traces for the seeded message history, from MCP-capable cligents only', () => {
+    const log = backend.mcpLog(DEMO_PROJECT_ID);
+    expect(log.length).toBeGreaterThan(0);
+    expect(log.every((trace) => trace.from.cli !== 'gemini')).toBe(true);
+  });
+
+  it('records list_teammates then message_agent, framed like the real server', () => {
+    const claude = agentNamed(backend, 'claude-dev');
+    const codex = agentNamed(backend, 'codex-dev');
+    claude.status = 'idle';
+    codex.status = 'idle';
+    const seen = vi.fn();
+    const unsubscribe = backend.onMcpTrace(seen);
+    const before = backend.mcpLog(DEMO_PROJECT_ID).length;
+
+    expect(backend.runMcpExchange(claude, codex, 'Is the orders API ready?')).toBe(true);
+
+    const [send, list] = backend.mcpLog(DEMO_PROJECT_ID);
+    expect(backend.mcpLog(DEMO_PROJECT_ID).length).toBe(before + 2);
+    expect(seen).toHaveBeenCalledTimes(2);
+    expect(list.tool).toBe('list_teammates');
+    expect(list.hub.path).toBe(`/api/projects/${DEMO_PROJECT_ID}/agents/${claude.id}/teammates`);
+    expect(send.request).toMatchObject({
+      jsonrpc: '2.0',
+      method: 'tools/call',
+      params: { arguments: { message: 'Is the orders API ready?', target: 'codex-dev' }, name: 'message_agent' },
+    });
+    expect(send.hub.body).toEqual({
+      fromAgentId: claude.id,
+      fromAgentName: 'claude-dev',
+      message: 'Is the orders API ready?',
+      target: 'codex-dev',
+    });
+    expect(send.response).toMatchObject({
+      result: { content: [{ text: 'Message delivered to codex-dev.', type: 'text' }] },
+    });
+
+    vi.advanceTimersByTime(DEMO_REPLY_DELAY_MS);
+    const reply = backend.mcpLog(DEMO_PROJECT_ID)[0];
+    expect(reply.from.name).toBe('codex-dev');
+    expect(reply.to).toBe('claude-dev');
+    unsubscribe();
+  });
+
+  it('refuses an exchange from a stopped or Gemini cligent', () => {
+    const claude = agentNamed(backend, 'claude-dev');
+    const gemini = agentNamed(backend, 'gemini-review');
+    gemini.status = 'idle';
+    expect(backend.runMcpExchange(gemini, claude, 'hi')).toBe(false);
+    claude.status = 'stopped';
+    expect(backend.runMcpExchange(claude, gemini, 'hi')).toBe(false);
+  });
+
+  it('reports a stopped recipient the way the real server does', () => {
+    const claude = agentNamed(backend, 'claude-dev');
+    const codex = agentNamed(backend, 'codex-dev');
+    claude.status = 'idle';
+    codex.status = 'stopped';
+    backend.runMcpExchange(claude, codex, 'ping');
+    expect(backend.mcpLog(DEMO_PROJECT_ID)[0].response).toMatchObject({
+      result: {
+        content: [
+          {
+            text: 'NOT delivered: codex-dev is not running, and Termates does not queue messages. Tell the user.',
+          },
+        ],
+      },
+    });
+  });
+});

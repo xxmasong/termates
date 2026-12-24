@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
-import type { AgentStatus } from '@/types';
+import type { Agent, AgentStatus } from '@/types';
 
 import {
   ActionMenu,
@@ -57,9 +57,19 @@ import { useWsStatus } from '@/lib/ws';
 
 import { useProjectAgentShell } from './hooks';
 
-type WorkspaceId = 'terminals' | 'messages' | 'shared' | 'wiki' | 'activity';
+type BuiltinWorkspaceId = 'terminals' | 'messages' | 'shared' | 'wiki' | 'activity';
+// Extra workspaces (the demo's MCP view) add their own ids.
+type WorkspaceId = BuiltinWorkspaceId | (string & {});
 
-const WORKSPACES: Array<{ id: WorkspaceId; label: string; icon: ReactNode }> = [
+/** A workspace tab supplied by the host route, e.g. the demo's MCP view. */
+export interface ShellExtraWorkspace {
+  id: string;
+  label: string;
+  icon: ReactNode;
+  render: (context: { projectId: string; agents: Agent[] }) => ReactNode;
+}
+
+const WORKSPACES: Array<{ id: BuiltinWorkspaceId; label: string; icon: ReactNode }> = [
   { id: 'terminals', label: 'Terminals', icon: <Icon name="terminal" size={14} /> },
   { id: 'messages', label: 'Messages', icon: <Icon name="message" size={14} /> },
   { id: 'shared', label: 'Shared', icon: <Icon name="folder" size={14} /> },
@@ -75,9 +85,14 @@ const MOD_KEY =
 
 interface TermatesShellProps {
   children?: never;
+  extraWorkspaces?: ShellExtraWorkspace[];
 }
 
-export const TermatesShell: React.FC<TermatesShellProps> = () => {
+const NO_EXTRA_WORKSPACES: ShellExtraWorkspace[] = [];
+
+export const TermatesShell: React.FC<TermatesShellProps> = ({
+  extraWorkspaces = NO_EXTRA_WORKSPACES,
+}) => {
   const vm = useProjectAgentShell();
   // Below the mobile breakpoint the sidebar is an overlay drawer, so it must
   // start closed or it covers the whole app on a first visit. SidebarShell
@@ -305,13 +320,16 @@ export const TermatesShell: React.FC<TermatesShellProps> = () => {
   }, []);
 
   const workspaceTabs = useMemo(
-    () =>
-      WORKSPACES.map((item) => ({
+    () => [
+      ...WORKSPACES.map((item) => ({
         ...item,
         count: item.id === 'terminals' ? vm.agents.length : undefined,
       })),
-    [vm.agents],
+      ...extraWorkspaces.map(({ icon, id, label }) => ({ icon, id, label })),
+    ],
+    [extraWorkspaces, vm.agents],
   );
+  const activeExtraWorkspace = extraWorkspaces.find((item) => item.id === workspace);
 
   const aliveCount = useMemo(
     () => vm.agents.filter((agent) => agent.status !== 'stopped').length,
@@ -368,7 +386,7 @@ export const TermatesShell: React.FC<TermatesShellProps> = () => {
   );
 
   const commandItems = useMemo<CommandPaletteItem[]>(() => {
-    const workspaceCommands = WORKSPACES.map((item) => ({
+    const workspaceCommands = [...WORKSPACES, ...extraWorkspaces].map((item) => ({
       description: 'Switch workspace',
       group: 'Workspace',
       icon: item.icon,
@@ -427,7 +445,7 @@ export const TermatesShell: React.FC<TermatesShellProps> = () => {
       ...projectCommands,
       ...agentCommands,
     ];
-  }, [vm.agents, vm.lifecycleBusy, vm.projects]);
+  }, [extraWorkspaces, vm.agents, vm.lifecycleBusy, vm.projects]);
 
   const onCommandSelect = useCallback(
     (id: string) => {
@@ -556,9 +574,13 @@ export const TermatesShell: React.FC<TermatesShellProps> = () => {
         ) : null}
         {workspace === 'wiki' ? <WikiPanel projectId={vm.selectedProject.id} /> : null}
         {workspace === 'activity' ? <ActivityFeed projectId={vm.selectedProject.id} /> : null}
+        {activeExtraWorkspace
+          ? activeExtraWorkspace.render({ agents: vm.agents, projectId: vm.selectedProject.id })
+          : null}
       </section>
     );
   }, [
+    activeExtraWorkspace,
     aliveCount,
     onWorkspaceChange,
     workspaceActions,

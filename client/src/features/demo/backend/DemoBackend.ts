@@ -35,9 +35,15 @@ import {
 import { replyFor } from '../data/replies';
 import { createDemoSeed, type DemoSeed } from '../data/seed';
 import { buildStory } from '../data/story';
-import type { DemoBeat, DemoResult } from '../types';
+import type { DemoBeat, DemoMcpTrace, DemoResult } from '../types';
 import { CRLF, lastLine } from './ansi';
 import { DemoSocket } from './DemoSocket';
+import {
+  DEMO_MCP_TRACE_LIMIT,
+  canCallMcp,
+  listTeammatesTrace,
+  messageAgentTrace,
+} from './mcpTrace';
 import { routeRequest } from './routes';
 
 type SubscriptionListener = (data: unknown) => void;
@@ -112,10 +118,17 @@ export class DemoBackend implements Transport {
 
   private running = false;
 
+  private mcpTraces: DemoMcpTrace[] = [];
+
+  private mcpListeners = new Set<() => void>();
+
+  private rpcId = 0;
+
   constructor(options: DemoBackendOptions = {}) {
     this.state = createDemoSeed(options.now);
     this.signupUrl = options.signupUrl ?? DEMO_SIGNUP_PATH;
     this.state.projects.forEach((project) => this.wikiReady.add(project.id));
+    this.seedMcpTraces();
     this.storyFiles = {
       decisions: this.state.wiki.find((file) => file.filename === 'decisions.md')?.content ?? '',
       spec:
@@ -275,8 +288,10 @@ export class DemoBackend implements Transport {
   /** A message the user sends from one cligent to another in the Messages panel. */
   sendMessage(from: Agent, to: Agent, text: string): boolean {
     const delivered = to.status !== 'stopped';
-    if (from.status !== 'stopped')
+    if (from.status !== 'stopped') {
       this.write(from.id, messageCall(from.cli, to.name, text, delivered));
+      this.traceMessage(from, to, text);
+    }
     this.recordMessage(from.projectId, from.name, to.name, text);
 
     if (delivered) {
@@ -329,6 +344,7 @@ export class DemoBackend implements Transport {
     if (toAgent) {
       const delivered = toAgent.status !== 'stopped';
       this.write(agent.id, messageCall(agent.cli, toAgent.name, answer, delivered));
+      this.traceMessage(agent, toAgent, answer);
       if (delivered) this.write(toAgent.id, incomingMessage(toAgent.cli, agent.name, answer));
     } else {
       this.write(agent.id, say(agent.cli, answer));
@@ -353,6 +369,72 @@ export class DemoBackend implements Transport {
       projectId,
       toAgent: to,
     });
+  }
+
+  // --- MCP traces ----------------------------------------------------------
+
+  /** MCP tool calls in one project, newest first. */
+  mcpLog(projectId: string): DemoMcpTrace[] {
+    return this.mcpTraces.filter((trace) => trace.projectId === projectId);
+  }
+
+  /** Every trace, newest first. The array is replaced, never mutated, on change. */
+  mcpSnapshot(): readonly DemoMcpTrace[] {
+    return this.mcpTraces;
+  }
+
+  onMcpTrace(listener: () => void): () => void {
+    this.mcpListeners.add(listener);
+    return () => {
+      this.mcpListeners.delete(listener);
+    };
+  }
+
+  /**
+   * What a cligent does when asked to brief a teammate: list_teammates, then
+   * message_agent. The recipient answers with its own message_agent call.
+   */
+  runMcpExchange(from: Agent, to: Agent, text: string): boolean {
+    if (from.status === 'stopped' || !canCallMcp(from)) return false;
+    this.pushMcpTrace(
+      listTeammatesTrace(
+        this.traceBase(from),
+        this.agentsOf(from.projectId).filter((agent) => agent.id !== from.id),
+      ),
+    );
+    this.sendMessage(from, to, text);
+    return true;
+  }
+
+  private traceBase(from: Agent, ts = new Date().toISOString()) {
+    this.rpcId += 1;
+    return { from, id: this.nextId('demo-mcp'), rpcId: this.rpcId, ts };
+  }
+
+  /** The seeded message history came over MCP too, so it has traces from the start. */
+  private seedMcpTraces(): void {
+    [...this.state.activity]
+      .filter((event) => event.event === 'agent:message')
+      .sort((a, b) => a.timestamp.localeCompare(b.timestamp))
+      .forEach((event) => {
+        const from = this.agentByName(event.projectId, event.fromAgent ?? '');
+        const to = this.agentByName(event.projectId, event.toAgent ?? '');
+        if (!from || !to || !canCallMcp(from)) return;
+        this.mcpTraces = [
+          messageAgentTrace(this.traceBase(from, event.timestamp), to, event.message ?? ''),
+          ...this.mcpTraces,
+        ].slice(0, DEMO_MCP_TRACE_LIMIT);
+      });
+  }
+
+  private traceMessage(from: Agent, to: Agent, text: string): void {
+    if (!canCallMcp(from)) return;
+    this.pushMcpTrace(messageAgentTrace(this.traceBase(from), to, text));
+  }
+
+  private pushMcpTrace(trace: DemoMcpTrace): void {
+    this.mcpTraces = [trace, ...this.mcpTraces].slice(0, DEMO_MCP_TRACE_LIMIT);
+    this.mcpListeners.forEach((listener) => listener());
   }
 
   // --- Files ---------------------------------------------------------------
@@ -669,6 +751,7 @@ export class DemoBackend implements Transport {
       if (!from || !to) return;
       const delivered = to.status !== 'stopped';
       this.write(from.id, messageCall(from.cli, to.name, beat.text, delivered));
+      this.traceMessage(from, to, beat.text);
       if (!delivered) return;
       this.write(to.id, incomingMessage(to.cli, from.name, beat.text));
       this.recordMessage(from.projectId, from.name, to.name, beat.text);

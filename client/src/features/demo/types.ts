@@ -26,3 +26,20 @@ export interface DemoResult {
   status: number;
   body?: unknown;
 }
+
+/** One simulated MCP tool call, framed the way the real termates server sees it. */
+export interface DemoMcpTrace {
+  id: string;
+  projectId: string;
+  ts: string;
+  tool: 'message_agent' | 'list_teammates';
+  from: { name: string; cli: string };
+  to?: string;
+  /** JSON-RPC request the CLI writes to the MCP server's stdin. */
+  request: unknown;
+  /** HTTP call the MCP server makes to the Termates web server. */
+  hub: { method: 'GET' | 'POST'; path: string; body?: unknown; status: number; response: unknown };
+  /** JSON-RPC response the MCP server writes back on stdout. */
+  response: unknown;
+  isError: boolean;
+}

@@ -1,14 +1,14 @@
 import { QueryClient } from '@tanstack/react-query';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { MutableSnapshot } from 'recoil';
 
-import { TermatesShell } from '@/app/TermatesShell';
+import { TermatesShell, type ShellExtraWorkspace } from '@/app/TermatesShell';
 import { AppProviders } from '@/app/providers/AppProviders';
 import { LiveProviders } from '@/app/providers/LiveProviders';
-import { Spinner } from '@/components';
+import { Icon, Spinner } from '@/components';
 import { WorkspaceGate } from '@/features/account';
 import { selectedAgentIdState } from '@/features/agents';
-import { DEMO_PROJECT_ID, DemoBackend, DemoBanner } from '@/features/demo';
+import { DEMO_PROJECT_ID, DemoBackend, DemoBanner, McpPanel } from '@/features/demo';
 import { selectedProjectIdState } from '@/features/projects';
 import { installTransport, uninstallTransport } from '@/lib/transport';
 
@@ -49,6 +49,20 @@ export const DemoRoute: React.FC<DemoRouteProps> = () => {
     };
   }, [session]);
 
+  const extraWorkspaces = useMemo<ShellExtraWorkspace[]>(
+    () => [
+      {
+        icon: <Icon name="bolt" size={14} />,
+        id: 'mcp',
+        label: 'MCP',
+        render: ({ agents, projectId }) => (
+          <McpPanel agents={agents} backend={session.backend} projectId={projectId} />
+        ),
+      },
+    ],
+    [session.backend],
+  );
+
   const initializeState = useCallback(({ set }: MutableSnapshot) => {
     set(selectedProjectIdState, DEMO_PROJECT_ID);
     set(selectedAgentIdState, DEMO_FOCUSED_AGENT_ID);
@@ -69,7 +83,7 @@ export const DemoRoute: React.FC<DemoRouteProps> = () => {
         <div className="demo-layout__workspace">
           <WorkspaceGate>
             <LiveProviders>
-              <TermatesShell />
+              <TermatesShell extraWorkspaces={extraWorkspaces} />
             </LiveProviders>
           </WorkspaceGate>
         </div>
