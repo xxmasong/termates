@@ -12,7 +12,7 @@ export const FinalCta: React.FC<FinalCtaProps> = () => (
     <h2>{COPY.cta.title}</h2>
     <p>{COPY.cta.body}</p>
     <div className="landing-actions">
-      <a className="landing-button landing-button--primary" href={ROUTES.SIGNUP}>
+      <a className="landing-button landing-button--primary" href={ROUTES.DEMO}>
         {COPY.cta.primary}
       </a>
       <a className="landing-button landing-button--secondary" href={ROUTES.LOGIN}>

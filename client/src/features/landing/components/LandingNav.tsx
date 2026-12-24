@@ -41,8 +41,8 @@ export const LandingNav: React.FC<LandingNavProps> = () => {
           ) : (
             <>
               <a href={ROUTES.LOGIN}>{COPY.signIn}</a>
-              <a className="landing-button landing-button--primary" href={ROUTES.SIGNUP}>
-                {COPY.getStarted}
+              <a className="landing-button landing-button--primary" href={ROUTES.DEMO}>
+                {COPY.liveDemo}
               </a>
             </>
           )}

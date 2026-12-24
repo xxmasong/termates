@@ -27,13 +27,14 @@ export const COPY = {
   company: 'Xen IT Systems',
   signIn: 'Sign in',
   getStarted: 'Get started',
+  liveDemo: 'Live demo',
   openWorkspace: 'Open workspace →',
   hero: {
     eyebrow: 'AGENT ORCHESTRATION, VENDOR-NEUTRAL',
     titleA: 'Your coding agents,',
     titleB: 'working as one team.',
     body: 'Run Claude Code, Codex, Gemini and OpenCode side by side in real terminals. They message each other, share a project memory, and take direction from the Keeper — an orchestrator you just talk to.',
-    primary: 'Start your team',
+    primary: 'Try the live demo',
     secondary: 'See how it works',
     micro:
       'Uses the subscriptions you already have · Runs in any browser · Keeps working when you close the tab',
@@ -85,8 +86,8 @@ export const COPY = {
   faq: { eyebrow: 'FAQ', title: 'Questions, answered.', hint: 'Swipe to compare →' },
   cta: {
     title: 'Put your agents to work — together.',
-    body: 'Create your team in under a minute.',
-    primary: 'Get started free',
+    body: 'Watch a sample team at work in your browser. No sign-up needed.',
+    primary: 'Try the live demo',
   },
   footer: '© 2026 Termates. Built for the multi-agent era.',
   footerCompany: 'A product of Xen IT Systems',

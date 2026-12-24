@@ -17,7 +17,7 @@ export const Hero: React.FC<HeroProps> = () => (
       </h1>
       <p>{COPY.hero.body}</p>
       <div className="landing-actions">
-        <a className="landing-button landing-button--primary" href={ROUTES.SIGNUP}>
+        <a className="landing-button landing-button--primary" href={ROUTES.DEMO}>
           {COPY.hero.primary}
         </a>
         <a className="landing-button landing-button--secondary" href="#how">
