@@ -38,6 +38,7 @@
 
 .agent-pane {
   background: var(--bg-1);
+  container: agent-pane / inline-size;
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -215,6 +216,42 @@
   }
 
   .agent-pane__actions {
+    justify-content: flex-end;
+  }
+}
+
+/* Narrow panes (three across on a tablet, or a small grid cell): the touch-size
+   action buttons need their own row, and the role chip and status label give
+   way so the cligent's name never collides with them. The status keeps its
+   colored dot and stays in the accessibility tree. */
+@container agent-pane (max-width: 380px) {
+  .agent-pane__header {
+    grid-template-areas:
+      'identity status'
+      'actions actions';
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 6px;
+  }
+
+  .agent-pane__drag,
+  .agent-pane__role {
+    display: none;
+  }
+
+  .agent-pane__identity {
+    grid-area: identity;
+  }
+
+  .agent-pane__status {
+    display: inline-flex;
+    font-size: 0;
+    gap: 0;
+    grid-area: status;
+    padding: 5px;
+  }
+
+  .agent-pane__actions {
+    grid-area: actions;
     justify-content: flex-end;
   }
 }
