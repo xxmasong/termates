@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [product, main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Type check (client)
+        run: npm run typecheck
+      - name: Type check (server)
+        run: npm run typecheck:server
+      - name: Server tests (includes the MCP stdio client tests)
+        run: npm run test:server
+      - name: Client tests
+        run: npm run test:client
+      - name: Build
+        run: npm run build

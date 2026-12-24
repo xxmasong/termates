@@ -59,7 +59,20 @@ flowchart LR
 | Control plane | `src/cloud/` | Firebase ID token check (no firebase-admin), hashed session tokens, SQLite accounts, provisioner, reverse proxy, plan limits. |
 | Host setup | `deploy/systemd/`, `deploy/nftables/` | `termates-ws@<user>.service` sandbox unit per user, and firewall rules that keep workspaces apart. |
 
+CI (`.github/workflows/ci.yml`) runs lint, both type checks, server and client tests, and the build on every push and pull request.
+
 The full client/server contract (REST routes, WebSocket messages, shared types) is in [docs/CONTRACT.md](docs/CONTRACT.md).
+
+## MCP: how agents talk
+
+Termates ships two stdio MCP servers built on the official SDK:
+
+- **`termates`** (`src/mcp-server.ts`), one instance per Claude Code or Codex cligent: `message_agent` and `list_teammates`. The sender identity comes from the server's start-up arguments, never from the model, and a recipient is resolved only inside the sender's project.
+- **`termates-chief-mate`** (`src/chief-mate-mcp-server.ts`), loaded only by the Chief Mate: 12 org tools (`list_projects`, `ask_agent`, `broadcast`, `create_agent`, ...).
+
+Each tool is declared once (`src/mcp-tools.ts`). That one declaration gives the JSON Schema in `tools/list` (`required`, `maxLength`, `enum`, `additionalProperties: false`) and the checks the server runs on every call. Bad input comes back as a tool error that names the field, before anything reaches the backend. `tests/mcp-servers.test.ts` spawns both servers and drives every tool through the SDK's stdio client.
+
+[docs/MCP.md](docs/MCP.md) has the tool reference, the transport, a sequence diagram and the security model, including where the real boundary is. You can watch a `message_agent` exchange, with the JSON-RPC and HTTP frames, in the demo's **MCP** tab.
 
 ## Key decisions and trade-offs
 
@@ -105,6 +118,7 @@ Hosted mode (control plane, per-user workspaces) is set up by `deploy/install-cl
 
 ```sh
 npm run test:server     # node:test, bundled with esbuild, run under a throwaway HOME
+npm run test:server -- mcp-servers   # just the MCP stdio client tests
 npm run test:client     # vitest
 npm run typecheck && npm run typecheck:server
 npm run lint
