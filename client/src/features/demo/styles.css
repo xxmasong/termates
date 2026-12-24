@@ -1,0 +1,144 @@
+/* /demo: a slim notice above the real workspace shell. */
+
+.demo-layout {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.demo-layout__workspace {
+  flex: 1 1 auto;
+  min-height: 0;
+  position: relative;
+}
+
+/* The shell sizes itself to the viewport; inside the demo it shares the
+   height with the banner instead. */
+.demo-layout__workspace .app-shell {
+  height: 100%;
+}
+
+.demo-banner {
+  align-items: center;
+  background: var(--attn-soft);
+  border-bottom: 1px solid var(--border-strong);
+  color: var(--text-1);
+  display: flex;
+  flex: 0 0 auto;
+  font-size: 12px;
+  gap: 10px;
+  min-height: 32px;
+  padding: 0 4px 0 12px;
+}
+
+.demo-banner__dot {
+  background: var(--attn);
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px var(--attn-soft);
+  flex: 0 0 auto;
+  height: 7px;
+  width: 7px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .demo-banner__dot {
+    animation: demo-banner-pulse 2.4s ease-in-out infinite;
+  }
+}
+
+@keyframes demo-banner-pulse {
+  50% {
+    box-shadow: 0 0 0 5px transparent;
+  }
+}
+
+.demo-banner__text {
+  flex: 1 1 auto;
+  margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.demo-banner__text strong {
+  color: var(--text-0);
+  font-weight: 600;
+}
+
+.demo-banner__link,
+.demo-banner__link:hover,
+.demo-banner__link:focus-visible {
+  text-decoration: none;
+}
+
+.demo-banner__link {
+  align-items: center;
+  border-radius: var(--radius-sm);
+  color: var(--text-0);
+  display: inline-flex;
+  flex: 0 0 auto;
+  font-weight: 600;
+  gap: 5px;
+  min-height: 28px;
+  padding: 0 8px;
+  white-space: nowrap;
+}
+
+.demo-banner__link:hover {
+  background: var(--bg-hover);
+}
+
+.demo-banner__link:focus-visible,
+.demo-banner__close:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.demo-banner__close {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-sm);
+  color: var(--text-2);
+  display: inline-flex;
+  flex: 0 0 auto;
+  height: 28px;
+  justify-content: center;
+  width: 28px;
+}
+
+.demo-banner__close:hover {
+  background: var(--bg-hover);
+  color: var(--text-0);
+}
+
+@media (max-width: 760px) {
+  .demo-banner {
+    gap: 6px;
+    min-height: 36px;
+    padding-left: 10px;
+  }
+
+  /* One row on a phone: the lead and the invite link stay, the detail goes. */
+  .demo-banner__detail {
+    display: none;
+  }
+
+  .demo-banner__link {
+    min-height: 36px;
+    padding: 0 6px;
+  }
+
+  .demo-banner__close {
+    height: 36px;
+    width: 36px;
+  }
+}
+
+@media (max-width: 360px) {
+  .demo-banner__text {
+    display: none;
+  }
+}

@@ -1,3 +1,4 @@
+export * from './ActionMenu';
 export * from './ConfirmDialog';
 export * from './EmptyState';
 export * from './FormField';

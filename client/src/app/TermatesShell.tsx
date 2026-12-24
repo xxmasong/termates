@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import type { AgentStatus } from '@/types';
 
 import {
+  ActionMenu,
   AppHeader,
   AppShell,
   Button,
@@ -16,6 +17,7 @@ import {
   TabBar,
   Toolbar,
   ToolbarGroup,
+  type ActionMenuItem,
   type CommandPaletteItem,
   type GridLayoutMode,
   type NotificationItem,
@@ -326,6 +328,32 @@ export const TermatesShell: React.FC<TermatesShellProps> = () => {
     vm.agents.filter((agent) => agent.status !== 'stopped').forEach(vm.stopAgent);
   }, [vm]);
 
+  const { openCreateAgent } = vm;
+  const workspaceActions = useMemo<ActionMenuItem[]>(
+    () => [
+      ...(workspace === 'terminals'
+        ? [
+            {
+              disabled: stoppedCount === 0,
+              icon: 'play' as const,
+              id: 'start-all',
+              label: 'Start all',
+              onSelect: startAllAgents,
+            },
+            {
+              disabled: aliveCount === 0,
+              icon: 'stop' as const,
+              id: 'stop-all',
+              label: 'Stop all',
+              onSelect: stopAllAgents,
+            },
+          ]
+        : []),
+      { icon: 'plus', id: 'new-agent', label: 'New agent', onSelect: openCreateAgent },
+    ],
+    [aliveCount, openCreateAgent, startAllAgents, stopAllAgents, stoppedCount, workspace],
+  );
+
   const keeperNotices = useMemo<KeeperHudNotice[]>(
     () =>
       vm.agents
@@ -472,7 +500,7 @@ export const TermatesShell: React.FC<TermatesShellProps> = () => {
               onChange={onWorkspaceChange}
             />
           </ToolbarGroup>
-          <ToolbarGroup>
+          <ToolbarGroup className="shell-workspace__actions">
             {workspace === 'terminals' ? (
               <>
                 <Button
@@ -499,6 +527,11 @@ export const TermatesShell: React.FC<TermatesShellProps> = () => {
               New agent
             </Button>
           </ToolbarGroup>
+          <ActionMenu
+            className="shell-workspace__actions-menu"
+            items={workspaceActions}
+            label="Cligents"
+          />
         </Toolbar>
         {workspace === 'terminals' ? (
           <TerminalWorkspace
@@ -528,6 +561,7 @@ export const TermatesShell: React.FC<TermatesShellProps> = () => {
   }, [
     aliveCount,
     onWorkspaceChange,
+    workspaceActions,
     startAllAgents,
     stopAllAgents,
     stoppedCount,

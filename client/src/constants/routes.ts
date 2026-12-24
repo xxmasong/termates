@@ -7,6 +7,7 @@ export const ROUTES = {
   RESET_PASSWORD: '/reset-password',
   ACCOUNT: '/account',
   APP: '/app',
+  DEMO: '/demo',
 } as const;
 
 /** Paths rendered by the lazily loaded auth feature. */

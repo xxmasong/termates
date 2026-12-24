@@ -24,6 +24,7 @@ const CLIENT_ROUTES = [
   /^\/(login|signup|verify-email|forgot-password|reset-password)?\/?$/,
   /^\/account(\/.*)?$/,
   /^\/app(\/.*)?$/,
+  /^\/demo\/?$/,
 ];
 const SESSION_SWEEP_MS = 60 * 60 * 1000;
 const IMMUTABLE = 'public, max-age=31536000, immutable';

@@ -113,10 +113,40 @@ button {
 }
 
 .shell-workspace {
+  container: shell-workspace / inline-size;
   display: flex;
   flex-direction: column;
   height: 100%;
   min-height: 0;
+}
+
+/* Wide enough for the tab row and the action buttons side by side; below
+   that the buttons fold into one Cligents menu. */
+.shell-workspace__actions-menu {
+  display: none;
+}
+
+@container shell-workspace (max-width: 720px) {
+  .shell-workspace__actions {
+    display: none;
+  }
+
+  .shell-workspace__actions-menu {
+    display: block;
+  }
+}
+
+/* A tablet with the sidebar open: keep tab icons, drop their labels. */
+@container shell-workspace (max-width: 600px) {
+  .shell-workspace .tab-bar__tab > span {
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    height: 1px;
+    overflow: hidden;
+    position: absolute;
+    white-space: nowrap;
+    width: 1px;
+  }
 }
 
 .shell-workspace__bar {

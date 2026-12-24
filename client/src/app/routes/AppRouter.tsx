@@ -8,6 +8,9 @@ import { usePathname } from '@/lib/hooks';
 const WorkspaceRoute = lazy(async () =>
   import('./WorkspaceRoute').then((module) => ({ default: module.WorkspaceRoute })),
 );
+const DemoRoute = lazy(async () =>
+  import('./DemoRoute').then((module) => ({ default: module.DemoRoute })),
+);
 const AuthRoute = lazy(async () => import('@/features/auth'));
 
 interface AppRouterProps {
@@ -53,6 +56,20 @@ const RouteContent: React.FC<RouteContentProps> = ({ pathname, navigate }) => {
         }
       >
         <WorkspaceRoute />
+      </Suspense>
+    );
+  }
+
+  if (pathname === ROUTES.DEMO || pathname.startsWith(`${ROUTES.DEMO}/`)) {
+    return (
+      <Suspense
+        fallback={
+          <main className="app-route-spinner">
+            <Spinner size={24} />
+          </main>
+        }
+      >
+        <DemoRoute />
       </Suspense>
     );
   }

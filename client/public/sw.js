@@ -7,8 +7,11 @@
  * other request (/api, /ws, /auth, …) go straight to the network.
  */
 
-const CACHE = 'termates-shell-v1';
+const CACHE = 'termates-shell-v2';
 const SHELL = ['/', '/manifest.webmanifest', '/favicon.png', '/apple-touch-icon.png'];
+// The demo runs entirely in the browser, so once its page and lazy chunks are
+// cached it opens offline too. Its own copy keeps it apart from the app shell.
+const DEMO_PATH = '/demo';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -23,7 +26,9 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))))
+      .then((keys) =>
+        Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))),
+      )
       .then(() => self.clients.claim()),
   );
 });
@@ -44,14 +49,22 @@ self.addEventListener('fetch', (event) => {
   // Navigations: network first so a deploy is picked up, falling back to the
   // cached shell when offline.
   if (request.mode === 'navigate') {
+    const key = url.pathname === DEMO_PATH ? DEMO_PATH : '/';
     event.respondWith(
       fetch(request)
         .then((response) => {
-          const copy = response.clone();
-          void caches.open(CACHE).then((cache) => cache.put('/', copy));
+          if (response.ok) {
+            const copy = response.clone();
+            void caches.open(CACHE).then((cache) => cache.put(key, copy));
+          }
           return response;
         })
-        .catch(() => caches.match('/').then((cached) => cached ?? Response.error())),
+        .catch(() =>
+          caches
+            .match(key)
+            .then((cached) => cached ?? caches.match('/'))
+            .then((cached) => cached ?? Response.error()),
+        ),
     );
     return;
   }
