@@ -6,7 +6,7 @@ export const DEMO_TERMS_HREF = '/demo?terms';
 export const DEMO_TERMS_AGREED_KEY = 'termates.demo.agreed';
 
 export const DEMO_SHORT_TERMS: readonly string[] = [
-  'This is a shared public demo of Termates, provided by Xen IT Systems.',
+  'This is a public demo of Termates, provided by Xen IT Systems.',
   'All data is fictional and is deleted and reset every night at 12:00 AM (Philippine time).',
   'This demo runs in your own browser with fictional sample data. Nothing you type is sent to other visitors. Don’t enter real secrets or credentials anyway.',
   'The demo is provided "as is", without warranty, and may be unavailable at any time.',
