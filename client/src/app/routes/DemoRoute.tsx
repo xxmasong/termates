@@ -8,7 +8,7 @@ import { LiveProviders } from '@/app/providers/LiveProviders';
 import { Icon, Spinner } from '@/components';
 import { WorkspaceGate } from '@/features/account';
 import { selectedAgentIdState } from '@/features/agents';
-import { DEMO_PROJECT_ID, DemoBackend, DemoBanner, McpPanel } from '@/features/demo';
+import { DEMO_PROJECT_ID, DemoBackend, DemoBanner, DemoTermsGate, McpPanel } from '@/features/demo';
 import { selectedProjectIdState } from '@/features/projects';
 import { installTransport, uninstallTransport } from '@/lib/transport';
 
@@ -33,7 +33,7 @@ interface DemoRouteProps {
  * on the transport seam before anything below it mounts, so no request ever
  * reaches the network.
  */
-export const DemoRoute: React.FC<DemoRouteProps> = () => {
+const DemoWorkspace: React.FC = () => {
   const [session] = useState(createSession);
   const [installed, setInstalled] = useState(false);
 
@@ -91,3 +91,9 @@ export const DemoRoute: React.FC<DemoRouteProps> = () => {
     </AppProviders>
   );
 };
+
+export const DemoRoute: React.FC<DemoRouteProps> = () => (
+  <DemoTermsGate>
+    <DemoWorkspace />
+  </DemoTermsGate>
+);
