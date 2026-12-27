@@ -5,11 +5,9 @@ import {
   DEMO_SHORT_TERMS,
   DEMO_TERMS_AGREED_KEY,
   DEMO_TERMS_HREF,
-  DEMO_TERMS_INTRO,
-  DEMO_TERMS_SECTIONS,
-  DEMO_TERMS_UPDATED,
 } from '../terms';
 import '../styles.css';
+import { LegalDemoTerms } from './LegalDemoTerms';
 
 /** Today in UTC+8; an agreement never carries over to another day. */
 const today = () =>
@@ -22,32 +20,6 @@ const readAgreed = () => {
     return false;
   }
 };
-
-const FullTerms: React.FC = () => (
-  <main className="demo-terms">
-    <article className="demo-terms__sheet">
-      <a className="demo-terms__link" href={DEMO_PATH}>
-        Back to the demo
-      </a>
-      <h1>Termates Demo Terms of Use</h1>
-      <p className="demo-terms__updated">{DEMO_TERMS_UPDATED}</p>
-      <p>{DEMO_TERMS_INTRO}</p>
-      <ol>
-        {DEMO_TERMS_SECTIONS.map(([title, body]) => (
-          <li key={title}>
-            <strong>{title}</strong> {body}
-          </li>
-        ))}
-      </ol>
-      <a className="demo-terms__link" href={DEMO_PATH}>
-        Back to the demo
-      </a>
-      <a className="demo-terms__link" href="/privacy.html">
-        Privacy Policy
-      </a>
-    </article>
-  </main>
-);
 
 const Agreement: React.FC<{ onOpen: () => void }> = ({ onOpen }) => {
   const [ticked, setTicked] = useState(false);
@@ -100,7 +72,7 @@ export const DemoTermsGate: React.FC<DemoTermsGateProps> = ({ children }) => {
   const { pathname, search } = window.location;
 
   if (pathname.startsWith(`${DEMO_PATH}/terms`) || new URLSearchParams(search).has('terms')) {
-    return <FullTerms />;
+    return <LegalDemoTerms />;
   }
 
   if (agreed) {
