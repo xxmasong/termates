@@ -1,0 +1,10 @@
+[Unit]
+Description=Reset the Termates public demo at midnight in Manila
+
+[Timer]
+OnCalendar=*-*-* 00:00:00 Asia/Manila
+AccuracySec=1s
+Persistent=false
+
+[Install]
+WantedBy=timers.target

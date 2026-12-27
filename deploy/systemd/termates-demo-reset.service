@@ -1,0 +1,7 @@
+[Unit]
+Description=Reset the Termates public demo
+
+[Service]
+Type=oneshot
+ExecStart=/opt/termates/deploy/bin/demo-reset.sh
+TimeoutStartSec=900

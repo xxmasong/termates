@@ -16,6 +16,10 @@ chmod 0600 /etc/termates/cloud.env
 install -m 0644 deploy/systemd/termates-cloud.service /etc/systemd/system/termates-cloud.service
 install -m 0644 'deploy/systemd/termates-ws@.service' '/etc/systemd/system/termates-ws@.service'
 install -m 0644 deploy/systemd/termates.service /etc/systemd/system/termates.service
+install -m 0644 deploy/systemd/termates-demo-reset.service \
+  /etc/systemd/system/termates-demo-reset.service
+install -m 0644 deploy/systemd/termates-demo-reset.timer \
+  /etc/systemd/system/termates-demo-reset.timer
 install -d -m 0755 /etc/systemd/system/termates.service.d
 install -m 0644 deploy/systemd/termates.service.d/cloud-ports.conf \
   deploy/systemd/termates.service.d/gemini.conf \
@@ -36,4 +40,5 @@ chown -R root:root /opt/termates
 chmod -R go+rX,go-w /opt/termates
 
 systemctl daemon-reload
+systemctl enable termates-demo-reset.timer >/dev/null
 echo "installed. next: systemctl restart termates && systemctl enable --now termates-cloud"

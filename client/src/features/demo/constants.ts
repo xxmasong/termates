@@ -4,7 +4,7 @@ export const DEMO_SIGNUP_PATH = '/signup';
 
 export const DEMO_BANNER_LEAD = 'Live demo';
 
-export const DEMO_BANNER_DETAIL = 'sample data · resets when you reload';
+export const DEMO_BANNER_DETAIL = 'sample data · resets on reload and at midnight';
 
 export const DEMO_SIGNUP_LABEL = 'Have an invite? Create your workspace';
 

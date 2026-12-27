@@ -1,0 +1,88 @@
+html[data-maintenance] a,
+html[data-maintenance] [aria-disabled='true'] {
+  pointer-events: none;
+}
+
+html[data-maintenance] button,
+html[data-maintenance] select,
+html[data-maintenance] a[aria-disabled='true'] {
+  opacity: 0.45;
+}
+
+.maintenance-toast {
+  position: fixed;
+  z-index: 2147483000;
+  top: 72px;
+  right: 12px;
+  left: 12px;
+  display: flex;
+  gap: 12px;
+  max-width: 390px;
+  margin-left: auto;
+  padding: 14px 16px;
+  color: #f4f2ec;
+  pointer-events: none;
+  background: #1a1b20;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+}
+
+.maintenance-toast__spinner {
+  flex: 0 0 auto;
+  stroke: #f2b544;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  animation: maintenance-spin 1.4s linear infinite;
+}
+
+.maintenance-toast__content {
+  flex: 1;
+  min-width: 0;
+}
+
+.maintenance-toast__title {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.maintenance-toast__body {
+  margin-top: 2px;
+  color: #b5b2aa;
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+
+.maintenance-toast__progress {
+  height: 4px;
+  margin-top: 10px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+}
+
+.maintenance-toast__progress span {
+  display: block;
+  height: 100%;
+  background: #f2b544;
+  border-radius: inherit;
+}
+
+.maintenance-toast__footer {
+  margin-top: 7px;
+  color: #b5b2aa;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+@keyframes maintenance-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .maintenance-toast__spinner {
+    animation: none;
+  }
+}

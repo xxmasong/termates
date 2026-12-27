@@ -1,8 +1,9 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useCallback, useState } from 'react';
 
 import { ErrorBoundary, Spinner } from '@/components';
 import { isAuthPath, ROUTES } from '@/constants';
 import { LandingPage } from '@/features/landing';
+import { MaintenanceGate } from '@/features/maintenance';
 import { usePathname } from '@/lib/hooks';
 
 const WorkspaceRoute = lazy(async () =>
@@ -32,17 +33,23 @@ interface RouteContentProps {
 }
 
 const RouteContent: React.FC<RouteContentProps> = ({ pathname, navigate }) => {
+  const [demoResetKey, setDemoResetKey] = useState(0);
+  const resetDemo = useCallback(() => setDemoResetKey((key) => key + 1), []);
+
   if (isAuthPath(pathname)) {
     return (
-      <Suspense
-        fallback={
-          <main className="app-route-spinner">
-            <Spinner size={24} />
-          </main>
-        }
-      >
-        <AuthRoute navigate={navigate} pathname={pathname} />
-      </Suspense>
+      <>
+        <Suspense
+          fallback={
+            <main className="app-route-spinner">
+              <Spinner size={24} />
+            </main>
+          }
+        >
+          <AuthRoute navigate={navigate} pathname={pathname} />
+        </Suspense>
+        {pathname.startsWith(ROUTES.ACCOUNT) ? null : <MaintenanceGate />}
+      </>
     );
   }
 
@@ -69,10 +76,16 @@ const RouteContent: React.FC<RouteContentProps> = ({ pathname, navigate }) => {
           </main>
         }
       >
-        <DemoRoute />
+        <DemoRoute key={demoResetKey} />
+        <MaintenanceGate onReset={resetDemo} />
       </Suspense>
     );
   }
 
-  return <LandingPage />;
+  return (
+    <>
+      <LandingPage />
+      <MaintenanceGate />
+    </>
+  );
 };
