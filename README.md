@@ -18,7 +18,10 @@ Coding agents are good at one task at a time. Real work has several: a frontend 
 - **Activity timeline.** Starts, stops, messages and file changes in one feed. It survives restarts.
 - **Chief Mate.** An orchestrator you talk to in plain language. It can list projects and agents, read the wiki, create and start agents, broadcast, and `ask_agent`: send one agent a task and wait for its reply. It runs on Codex, Claude or Gemini (your pick). It gets only its own 12 MCP tools: no shell, no file access.
 - **Browser sign-in to the CLIs.** Log in to each CLI from the browser. Credentials stay in your own workspace.
-- **Hosted mode.** Sign in with Firebase and get your own isolated Linux workspace.
+- **Hosted mode.** Sign in with email or Google and get your own isolated Linux workspace. The ID token is verified on our own server.
+- **Landing page and demo.** A one-click `/demo` with fictional data, a demo terms step and live avatars showing who else is in it. It resets nightly at 12:00 AM (UTC+8), with a maintenance notice that pauses actions.
+- **Your data.** Download your data or delete your account yourself.
+- **Legal pages.** Terms, Privacy and Demo terms with contents, short summaries and print or PDF.
 
 ## Architecture
 
