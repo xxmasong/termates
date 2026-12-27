@@ -8,7 +8,7 @@ export const DEMO_TERMS_AGREED_KEY = 'termates.demo.agreed';
 export const DEMO_SHORT_TERMS: readonly string[] = [
   'This is a shared public demo of Termates, provided by Xen IT Systems.',
   'All data is fictional and is deleted and reset every night at 12:00 AM (Philippine time).',
-  'Other visitors can see and change anything you enter. Don’t enter personal, financial or confidential information.',
+  'This demo runs in your own browser with fictional sample data. Nothing you type is sent to other visitors. Don’t enter real secrets or credentials anyway.',
   'The demo is provided "as is", without warranty, and may be unavailable at any time.',
   'Features that send email, contact other people or move money are switched off.',
 ];
@@ -24,12 +24,8 @@ export const DEMO_TERMS_SECTIONS: ReadonlyArray<readonly [title: string, body: s
     'The Demo exists only so you can evaluate Termates. It is not a production service, and nothing in it creates any account, subscription or other relationship between you and us.',
   ],
   [
-    'Shared, fictional data.',
-    'The Demo uses a shared account filled with fictional sample data. Any resemblance to real persons, businesses or events is coincidental. Other visitors use the same account at the same time and can view, change or delete anything in it.',
-  ],
-  [
-    'Your content.',
-    'Do not enter personal data, financial details, passwords, confidential information or anything you would not want to be public. Anything you enter may be seen by other visitors and is permanently deleted at the nightly reset. You grant us no rights in it beyond what is needed to display it in the Demo until that reset.',
+    'Your browser only.',
+    'This demo runs in your own browser with fictional sample data. Nothing you type is sent to other visitors. Don’t enter real secrets or credentials anyway.',
   ],
   [
     'Nightly reset and maintenance.',
