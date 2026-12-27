@@ -117,7 +117,6 @@ export const SignupPage: React.FC<SignupPageProps> = ({ navigate }) => {
             {error ? <FormError>{error}</FormError> : null}
             <SubmitButton pending={pending}>Create account</SubmitButton>
           </form>
-          <p className="auth-legal">{AUTH_COPY.legal}</p>
         </AuthGate>
         <LegalLine />
         <p className="auth-footer">

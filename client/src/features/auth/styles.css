@@ -384,3 +384,15 @@
 
 .auth-legal { margin: 14px 0 0; font-size: 13px; line-height: 1.6; text-align: center; }
 .auth-legal a { color: inherit; font-weight: 600; text-decoration: underline; }
+.auth-oauth button,
+.auth-oauth button:hover:not(:disabled) {
+  background: #131314;
+  border: 1px solid #8e918f;
+  color: #e3e3e3;
+  gap: 10px;
+}
+.auth-oauth__mark {
+  flex: none;
+  height: 20px;
+  width: 20px;
+}

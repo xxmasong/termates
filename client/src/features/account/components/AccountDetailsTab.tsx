@@ -3,6 +3,7 @@ import { Badge, Button } from '@/components';
 import { ACCOUNT_COPY } from '../constants';
 import type { Me } from '../types';
 import { displayName, initials, planName } from '../utils';
+import { DataRights } from './DataRights';
 
 interface AccountDetailsTabProps {
   me: Me;
@@ -62,5 +63,6 @@ export const AccountDetailsTab: React.FC<AccountDetailsTabProps> = ({
         </Button>
       </div>
     </section>
+    {me.dataRights ? <DataRights /> : null}
   </div>
 );

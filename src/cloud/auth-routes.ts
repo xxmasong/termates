@@ -2,6 +2,8 @@
  * auth-routes.ts — /auth/config, /auth/session, /auth/me, /auth/logout.
  */
 
+import { spawn } from 'node:child_process';
+
 import express, { Router, type NextFunction, type Request, type Response } from 'express';
 
 import { AccountError, type Accounts } from './accounts.js';
@@ -9,7 +11,7 @@ import { isPlanId, type CloudConfig } from './config.js';
 import type { CloudDb } from './db.js';
 import { TokenError, verifyIdToken, type KeyStore } from './firebase-token.js';
 import { clientIp, isAllowedOrigin, RateLimiter } from './guards.js';
-import type { Provisioner } from './provisioner.js';
+import { isRootWorkspace, type Provisioner } from './provisioner.js';
 import { workspaceUsage } from './usage.js';
 import {
   clearedSessionCookie,
@@ -192,6 +194,59 @@ export function createAuthRouter({ db, config, accounts, provisioner, keys }: Au
         return;
       }
       res.json(await workspaceUsage(ws));
+    }),
+  );
+
+  // Data rights: a copy of what is stored, the workspace files, and deletion.
+  router.get('/account/data', (req, res) => {
+    const resolved = resolveSession(db, req);
+    if (!resolved) {
+      fail(res, 401, 'UNAUTHENTICATED', 'Not signed in.');
+      return;
+    }
+    res.setHeader('Content-Disposition', 'attachment; filename="termates-my-data.json"');
+    res.json(db.accountData(resolved.user.id));
+  });
+
+  router.get('/account/files', (req, res) => {
+    const resolved = resolveSession(db, req);
+    const ws = resolved && db.workspaceByUser(resolved.user.id);
+    if (!ws || isRootWorkspace(ws)) {
+      fail(res, resolved ? 409 : 401, 'NO_FILES', 'No workspace files to download.');
+      return;
+    }
+    res.setHeader('Content-Type', 'application/gzip');
+    res.setHeader('Content-Disposition', 'attachment; filename="termates-workspace.tar.gz"');
+    // tar stores links as links, so nothing outside the home is followed
+    const tar = spawn('tar', ['-C', `/home/${ws.unix_user}`, '-czf', '-', '.']);
+    tar.stdout.pipe(res);
+    tar.on('error', () => res.destroy());
+    res.on('close', () => tar.kill());
+  });
+
+  router.delete(
+    '/account',
+    asyncRoute(async (req: Request, res: Response) => {
+      const resolved = resolveSession(db, req);
+      if (!resolved) {
+        fail(res, 401, 'UNAUTHENTICATED', 'Not signed in.');
+        return;
+      }
+      const { user } = resolved;
+      const ws = db.workspaceByUser(user.id);
+      if (user.role === 'admin' || (ws && isRootWorkspace(ws))) {
+        fail(res, 403, 'ADMIN', "The administrator account can't be deleted here.");
+        return;
+      }
+      if ((req.body as { confirm?: unknown } | undefined)?.confirm !== 'DELETE') {
+        fail(res, 400, 'CONFIRM', 'Type DELETE to confirm.');
+        return;
+      }
+      if (ws) await provisioner.remove(ws);
+      db.deleteUser(user.id);
+      console.log(`[cloud] account ${user.id} deleted at its owner's request`);
+      res.setHeader('Set-Cookie', clearedSessionCookie(config.cookieSecure));
+      res.json({ ok: true });
     }),
   );
 

@@ -8,6 +8,8 @@ export interface Me {
   /** Enforced limits; null = unlimited (e.g. the admin's root workspace). */
   plan: { id: PlanId; maxProjects: number | null; maxAgents: number | null };
   workspace: { state: WorkspaceState };
+  /** Present once the server offers download and delete. */
+  dataRights?: boolean;
 }
 
 export type WorkspaceGateStatus =

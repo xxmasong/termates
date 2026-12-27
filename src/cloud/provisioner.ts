@@ -169,6 +169,26 @@ export class Provisioner {
     this.db.setWorkspaceState(ws.user_id, 'stopped');
   }
 
+  /** Stop a workspace for good and remove its Linux user, home and settings. */
+  async remove(ws: WorkspaceRow): Promise<void> {
+    if (isRootWorkspace(ws) || !/^tm-[0-9a-f]{8}$/.test(ws.unix_user))
+      throw new Error(`refusing to remove ${ws.unix_user}`);
+    await this.run('systemctl', ['disable', '--now', unitFor(ws)]);
+    let exists = true;
+    try {
+      await this.run('id', ['-u', ws.unix_user]);
+    } catch {
+      exists = false;
+    }
+    if (exists) {
+      // anything still running under the account would block userdel
+      await this.run('pkill', ['-KILL', '-u', ws.unix_user]).catch(() => undefined);
+      await this.run('userdel', ['-r', ws.unix_user]);
+    }
+    fs.rmSync(this.envFile(ws), { force: true });
+    fs.rmSync(limitsFileFor(this.config.wsLimitsDir, ws), { force: true });
+  }
+
   /** Rewrite a workspace's env for a new plan and restart it. */
   /**
    * Apply a plan change. Workspaces started with TERMATES_LIMITS_FILE pick the

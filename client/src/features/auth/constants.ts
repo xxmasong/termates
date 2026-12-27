@@ -14,7 +14,6 @@ export const AUTH_COPY = {
     home: 'Back to the homepage',
   },
   inviteRequired: 'Sign-ups are invite-only right now. Enter your invite code.',
-  legal: 'By creating an account you agree to the Terms and Privacy Policy.',
   panelTitle: 'Four cligents. One team. Zero copy-paste.',
   panelAgents: 'Claude Code · Codex · Gemini CLI',
 } as const;

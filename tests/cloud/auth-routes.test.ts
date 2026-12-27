@@ -40,8 +40,10 @@ const start = async (env: Record<string, string>) => {
   const config = loadConfig({ CLOUD_ORIGINS: ORIGIN, ...env });
   const provisioned: number[] = [];
   const planChanges: string[] = [];
+  const removed: string[] = [];
   const provisioner = {
     provision: async (user: { id: number }) => void provisioned.push(user.id),
+    remove: async (ws: { unix_user: string }) => void removed.push(ws.unix_user),
     applyPlan: async (user: { plan: string }) => {
       planChanges.push(user.plan);
       return false;
@@ -61,7 +63,7 @@ const start = async (env: Record<string, string>) => {
   const server = app.listen(0, '127.0.0.1');
   await new Promise((resolve) => server.once('listening', resolve));
   const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-  return { db, server, base, provisioned, planChanges };
+  return { db, server, base, provisioned, planChanges, removed };
 };
 
 const post = (base: string, path: string, body: unknown, headers: Record<string, string> = {}) =>
@@ -120,6 +122,28 @@ describe('auth routes (Firebase configured)', () => {
     assert.equal((await unverified.json()).code, 'EMAIL_UNVERIFIED');
   });
 
+  it('copies and deletes only the signed-in account', async () => {
+    const signedIn = await post(ctx.base, '/auth/session', {
+      idToken: token({ sub: 'uid-d', email: 'gone@example.com', firebase: { sign_in_provider: 'google.com' } }),
+    });
+    const cookie = (signedIn.headers.get('set-cookie') ?? '').split(';')[0];
+    const data = await (await fetch(`${ctx.base}/auth/account/data`, { headers: { cookie } })).json();
+    assert.equal(data.account.email, 'gone@example.com');
+    assert.ok(!JSON.stringify(data).includes('id_hash'));
+    const remove = (body: unknown) =>
+      fetch(`${ctx.base}/auth/account`, {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json', Origin: ORIGIN, cookie },
+        body: JSON.stringify(body),
+      });
+    assert.equal((await remove({})).status, 400);
+    assert.equal((await remove({ confirm: 'DELETE' })).status, 200);
+    assert.equal(ctx.removed.length, 1);
+    assert.equal((await fetch(`${ctx.base}/auth/me`, { headers: { cookie } })).status, 401);
+    assert.equal(ctx.db.userByEmail('gone@example.com'), undefined);
+    ctx.provisioned.length = 0;
+  });
+
   it('exchanges a token for a session cookie, then me and logout', async () => {
     const response = await post(ctx.base, '/auth/session', { idToken: token(), plan: 'pro' });
     assert.equal(response.status, 200);
@@ -136,6 +160,7 @@ describe('auth routes (Firebase configured)', () => {
       user: { email: 'someone@example.com', name: null, avatarUrl: null, role: 'user' },
       plan: { id: 'pro', maxProjects: 3, maxAgents: 10 },
       workspace: { state: 'provisioning' },
+      dataRights: true,
     });
 
     const bad = await post(ctx.base, '/auth/plan', { plan: 'gold' }, { Cookie: session });

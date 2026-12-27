@@ -380,6 +380,28 @@ export class CloudDb {
     this.raw.prepare('UPDATE users SET firebase_uid = ? WHERE id = ?').run(uid, userId);
   }
 
+  // ── data rights ────────────────────────────────────────────────────────
+
+  /** What is stored about one account, without token or code hashes. */
+  accountData(userId: number) {
+    return {
+      account: this.userById(userId),
+      workspace: this.workspaceByUser(userId),
+      sessions: this.raw
+        .prepare('SELECT created_at, expires_at, ip, user_agent FROM sessions WHERE user_id = ?')
+        .all(userId),
+      activity: this.raw
+        .prepare('SELECT action, detail, at FROM audit_log WHERE user_id = ? ORDER BY id')
+        .all(userId),
+    };
+  }
+
+  /** Workspace, sessions and login links go with the user row (foreign keys cascade). */
+  deleteUser(userId: number): void {
+    this.raw.prepare('DELETE FROM audit_log WHERE user_id = ?').run(userId);
+    this.raw.prepare('DELETE FROM users WHERE id = ?').run(userId);
+  }
+
   // ── audit ──────────────────────────────────────────────────────────────
 
   audit(userId: number | null, action: string, detail: Record<string, unknown> = {}): void {

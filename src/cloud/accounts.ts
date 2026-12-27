@@ -232,6 +232,8 @@ export class Accounts {
         maxAgents: unlimited ? null : plan.maxAgents,
       },
       workspace: { state: workspace?.state ?? 'provisioning' },
+      // tells the client it may offer download and delete
+      dataRights: user.role !== 'admin' && !unlimited,
     };
   }
 }
