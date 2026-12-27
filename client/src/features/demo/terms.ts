@@ -7,7 +7,7 @@ export const DEMO_TERMS_AGREED_KEY = 'termates.demo.agreed';
 
 export const DEMO_SHORT_TERMS: readonly string[] = [
   'This is a public demo of Termates, provided by Xen IT Systems.',
-  'All data is fictional and is deleted and reset every night at 12:00 AM (Philippine time).',
+  'All data is fictional and is deleted and reset every night at 12:00 AM (UTC+8).',
   'This demo runs in your own browser with fictional sample data. Nothing you type is sent to other visitors. Don’t enter real secrets or credentials anyway.',
   'The demo is provided "as is", without warranty, and may be unavailable at any time.',
   'Features that send email, contact other people or move money are switched off.',
@@ -29,7 +29,7 @@ export const DEMO_TERMS_SECTIONS: ReadonlyArray<readonly [title: string, body: s
   ],
   [
     'Nightly reset and maintenance.',
-    'The Demo is reset every day at 12:00 AM Philippine time (UTC+8). During the reset, which normally takes about five minutes, the Demo is read-only and actions are disabled.',
+    'The Demo is reset every day at 12:00 AM (UTC+8). During the reset, which normally takes about five minutes, the Demo is read-only and actions are disabled.',
   ],
   [
     'Acceptable use.',
@@ -59,6 +59,6 @@ export const DEMO_TERMS_SECTIONS: ReadonlyArray<readonly [title: string, body: s
     'Changes.',
     'We may update these Terms at any time. The version shown at /demo/terms applies each time you open the Demo.',
   ],
-  ['Governing law.', 'These Terms are governed by the laws of the Republic of the Philippines.'],
+  ['Governing law.', 'These terms are governed by the laws applicable where Xen IT Systems is established, without regard to conflict-of-law rules. Disputes go to the competent courts of that place.'],
   ['Contact.', 'Questions about these Terms: masongxeno@gmail.com.'],
 ];

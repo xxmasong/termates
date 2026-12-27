@@ -11,7 +11,7 @@ import {
 } from '../terms';
 import '../styles.css';
 
-/** Today in Philippine time; an agreement never carries over to another day. */
+/** Today in UTC+8; an agreement never carries over to another day. */
 const today = () =>
   new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Manila' }).format(Date.now());
 
