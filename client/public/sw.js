@@ -7,7 +7,7 @@
  * other request (/api, /ws, /auth, …) go straight to the network.
  */
 
-const CACHE = 'termates-shell-v2';
+const CACHE = 'termates-shell-v3';
 const SHELL = ['/', '/manifest.webmanifest', '/favicon.png', '/apple-touch-icon.png'];
 // The demo runs entirely in the browser, so once its page and lazy chunks are
 // cached it opens offline too. Its own copy keeps it apart from the app shell.
@@ -43,6 +43,11 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
 
   if (url.origin !== self.location.origin) {
+    return;
+  }
+
+  // Sign-in helper pages served from this host must never touch the shell cache.
+  if (url.pathname.startsWith('/__/')) {
     return;
   }
 
