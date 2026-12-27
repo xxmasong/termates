@@ -1738,3 +1738,6 @@ html.landing-document {
     grid-template-columns: 1fr;
   }
 }
+
+.landing-footer__legal { display: flex; gap: 4px; }
+.landing-footer__legal a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; }

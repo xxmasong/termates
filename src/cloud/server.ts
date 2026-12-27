@@ -89,6 +89,11 @@ app.use(
   }),
 );
 
+// Terms of Service and Privacy Policy: public static pages, also at their short addresses.
+app.get(['/terms', '/privacy'], (req, res) => {
+  res.sendFile(path.join(config.clientDist, `${req.path.replace(/\//g, '')}.html`));
+});
+
 app.get(CLIENT_ROUTES, (_req, res) => {
   res.setHeader('Cache-Control', 'no-cache');
   res.sendFile(indexHtml);

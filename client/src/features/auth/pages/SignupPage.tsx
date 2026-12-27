@@ -12,6 +12,7 @@ import {
   PasswordField,
   PasswordStrength,
   PlanPicker,
+  LegalLine,
   SubmitButton,
   TextField,
 } from '../components';
@@ -118,6 +119,7 @@ export const SignupPage: React.FC<SignupPageProps> = ({ navigate }) => {
           </form>
           <p className="auth-legal">{AUTH_COPY.legal}</p>
         </AuthGate>
+        <LegalLine />
         <p className="auth-footer">
           Already have an account? <a href={AUTH_ROUTES.LOGIN}>Sign in</a>
         </p>

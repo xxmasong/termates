@@ -12,3 +12,4 @@ export * from './AuthGate';
 export * from './NotConfiguredNotice';
 export * from './RedirectTo';
 export * from './ResetPasswordForm';
+export * from './LegalLine';

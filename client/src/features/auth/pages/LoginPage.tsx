@@ -8,6 +8,7 @@ import {
   OAuthButtons,
   OrDivider,
   PasswordField,
+  LegalLine,
   SubmitButton,
   TextField,
 } from '../components';
@@ -91,6 +92,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ navigate }) => {
             <SubmitButton pending={pending}>Sign in</SubmitButton>
           </form>
         </AuthGate>
+        <LegalLine />
         <p className="auth-footer">
           New to Termates? <a href={AUTH_ROUTES.SIGNUP}>Create an account</a>
         </p>

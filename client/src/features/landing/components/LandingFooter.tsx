@@ -56,6 +56,10 @@ export const LandingFooter: React.FC<LandingFooterProps> = () => (
       <p>
         {COPY.footer} <span className="landing-footer__company">{COPY.footerCompany}</span>
       </p>
+      <nav aria-label="Legal" className="landing-footer__legal">
+        <a href="/terms.html">Terms</a>
+        <a href="/privacy.html">Privacy</a>
+      </nav>
       <ThemeToggle />
     </div>
   </footer>

@@ -42,6 +42,9 @@ const FullTerms: React.FC = () => (
       <a className="demo-terms__link" href={DEMO_PATH}>
         Back to the demo
       </a>
+      <a className="demo-terms__link" href="/privacy.html">
+        Privacy Policy
+      </a>
     </article>
   </main>
 );
@@ -78,6 +81,9 @@ const Agreement: React.FC<{ onOpen: () => void }> = ({ onOpen }) => {
         </button>
         <a className="demo-terms__link" href={DEMO_TERMS_HREF}>
           Read the full Demo Terms of Use
+        </a>
+        <a className="demo-terms__link" href="/privacy.html">
+          Privacy Policy
         </a>
       </form>
     </main>
