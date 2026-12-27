@@ -43,7 +43,7 @@ export interface PendingSignup {
   inviteCode?: string;
 }
 
-export type OAuthProviderId = 'google' | 'github';
+export type OAuthProviderId = 'google';
 
 /** Where the Firebase config stands for the page being rendered. */
 export type AuthConfigStatus = 'loading' | 'unconfigured' | 'ready';
